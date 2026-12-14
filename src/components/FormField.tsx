@@ -3,7 +3,6 @@ import type {ReactNode} from 'react';
 
 type FormFieldProps = {label: string; required?: boolean; error?: string; children: ReactNode};
 
-/** A label, the input passed as children, and the error under it. */
 export function FormField({label, required = false, error, children}: FormFieldProps) {
   return (
     <Field.Root required={required} invalid={Boolean(error)} gap="1" mb="4">

@@ -1,13 +1,9 @@
-// A stand-in for src/api/client in screen tests. The HTTP layer itself needs no tests here: tsc
-// checks every call against the schema, and the backend tests check every response.
-
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type Route = `${Method} ${string}`;
 type Reply = {status: number; body?: unknown} | 'network error';
 
 const replies = new Map<Route, Reply[]>();
 
-/** Queues the replies for a method and path template; the last one repeats. */
 export const reply = (route: Route, ...queued: Reply[]) => {
   replies.set(route, queued);
 };

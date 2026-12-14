@@ -1,7 +1,6 @@
 import {Box} from '@chakra-ui/react';
 import type {ReactNode} from 'react';
 
-/** The prototype's white card. */
 export function Card({children}: {children: ReactNode}) {
   return (
     <Box

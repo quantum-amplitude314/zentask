@@ -19,7 +19,6 @@ type CredentialsFormProps = {
   onSubmit: (credentials: Credentials) => void;
 };
 
-/** Username and password, as login and register ask for them. An empty field stops the submit. */
 export function CredentialsForm({
   submitLabel,
   passwordAutoComplete,

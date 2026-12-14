@@ -18,7 +18,6 @@ export function LoginPage() {
     setFormError(undefined);
     const result = await settle(api.POST('/api/login', {body: credentials}));
     setSubmitting(false);
-    // The guest layout sends the logged-in user on to the list.
     if (result.ok) setUser(result.data);
     else setFormError(t(result.status === 401 ? 'login.failed' : 'request.failed'));
   };

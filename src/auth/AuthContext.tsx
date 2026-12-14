@@ -13,7 +13,6 @@ type Auth = {user: User | null; setUser: (user: User | null) => void};
 
 const AuthContext = createContext<Auth | null>(null);
 
-/** Asks the API who is logged in, then provides the answer to the app. */
 export function AuthProvider({children}: {children: ReactNode}) {
   const [session, setSession] = useState<Session>({status: 'loading'});
   const [attempt, setAttempt] = useState(0);
@@ -51,7 +50,6 @@ export const useAuth = () => {
   return auth;
 };
 
-/** The logged-in user, for screens that only logged-in users reach. */
 export const useUser = () => {
   const {user} = useAuth();
   if (!user) throw new Error('useUser needs a logged-in user.');

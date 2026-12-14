@@ -4,10 +4,6 @@ import type {Settled} from './settle';
 
 export type Loaded<T> = {status: 'loading'} | {status: 'failed'} | {status: 'ready'; data: T};
 
-/**
- * Loads a screen's data, and again when `key` changes. A 401 means the session has ended, so it
- * logs the user out.
- */
 export const useLoad = <T>(key: string, load: () => Promise<Settled<T>>) => {
   const {setUser} = useAuth();
   const [state, setState] = useState<Loaded<T>>({status: 'loading'});
@@ -34,7 +30,6 @@ export const useLoad = <T>(key: string, load: () => Promise<Settled<T>>) => {
     setState({status: 'loading'});
     setAttempt((count) => count + 1);
   };
-  /** Changes the loaded data, as after a change the server has confirmed. */
   const update = (change: (data: T) => T) =>
     setState((current) =>
       current.status === 'ready' ? {status: 'ready', data: change(current.data)} : current

@@ -9,7 +9,6 @@ export type Todo = components['schemas']['TodoResponse'];
 
 type TodoItemProps = {todo: Todo; onToggle: (todo: Todo) => void; onDelete: (todo: Todo) => void};
 
-/** A row of the list: the checkbox, title, key and description, and the quick actions menu. */
 export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
   const {t} = useTranslation();
   const {key, title, description, done} = todo;

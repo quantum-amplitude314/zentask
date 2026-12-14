@@ -19,7 +19,6 @@ function App() {
           <Route element={<UserLayout />}>
             <Route index element={<TodoListPage />} />
           </Route>
-          {/* As in the prototype: an unknown URL leads to the list. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

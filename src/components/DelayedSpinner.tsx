@@ -1,7 +1,6 @@
 import {Center, Spinner} from '@chakra-ui/react';
 import {useEffect, useState} from 'react';
 
-/** Appears only after 300 ms, so fast loads do not flash. */
 export function DelayedSpinner() {
   const [visible, setVisible] = useState(false);
 

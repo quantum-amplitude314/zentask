@@ -9,7 +9,6 @@ const anna = {username: 'anna'};
 const loginHeading = {name: 'It’s good to have you back!'};
 const listHeading = {name: 'Hello anna!'};
 
-// The list loads its todos once a user lands on it.
 beforeEach(() => reply('GET /api/todos', {status: 200, body: []}));
 
 test('a visitor without a session lands on the login page', async () => {

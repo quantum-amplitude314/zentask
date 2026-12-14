@@ -3,10 +3,6 @@ import {ServerErrorPage} from '../pages/ServerErrorPage';
 
 type State = {failed: boolean};
 
-/**
- * Shows the 500 page when rendering throws; without it React removes the whole UI. A class,
- * since React has no hook for this.
- */
 export class ErrorBoundary extends Component<{children: ReactNode}, State> {
   state: State = {failed: false};
 

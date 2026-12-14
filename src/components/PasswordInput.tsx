@@ -5,7 +5,6 @@ import hideIcon from '../assets/icons/icon-hide.svg';
 import showIcon from '../assets/icons/icon-show.svg';
 import {AssetIcon} from './AssetIcon';
 
-/** A password input with the prototype's eye button, which shows and hides the password. */
 export function PasswordInput(props: InputProps) {
   const {t} = useTranslation();
   const [visible, setVisible] = useState(false);

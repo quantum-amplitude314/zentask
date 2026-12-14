@@ -3,7 +3,6 @@ import {Navigate, Outlet} from 'react-router';
 import {useAuth} from '../auth/AuthContext';
 import {TopBar} from '../components/TopBar';
 
-/** Screens for logged-in users; anyone else goes to the login page. */
 export function UserLayout() {
   const {user} = useAuth();
   if (!user) return <Navigate to="/login" replace />;

@@ -2,7 +2,6 @@ import {Checkbox} from '@chakra-ui/react';
 
 type RoundCheckboxProps = {checked: boolean; label: string; onToggle: () => void};
 
-/** The prototype's round checkbox. The label is for screen readers; the row shows the title. */
 export function RoundCheckbox({checked, label, onToggle}: RoundCheckboxProps) {
   return (
     <Checkbox.Root checked={checked} onCheckedChange={onToggle} mt="0.5">

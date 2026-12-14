@@ -7,7 +7,6 @@ const Broken = () => {
 };
 
 test('a render error shows the 500 page with a way home', () => {
-  // React reports the caught error to the console.
   jest.spyOn(console, 'error').mockImplementation(() => {});
   renderAt(
     '/',

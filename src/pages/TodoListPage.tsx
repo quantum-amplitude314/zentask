@@ -12,7 +12,6 @@ import {RequestError} from '../components/RequestError';
 import type {Todo} from '../components/TodoItem';
 import {TodoSection} from '../components/TodoSection';
 
-// The prototype's date under the greeting, such as "14 December 2026".
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -28,7 +27,6 @@ export function TodoListPage() {
 
   const fail = (status: number) => (status === 401 ? setUser(null) : setActionFailed(true));
 
-  // The server's answer replaces the todo, so the list shows what was saved.
   const toggle = async ({key, done}: Todo) => {
     setActionFailed(false);
     const init = {params: {path: {key}}};
@@ -81,7 +79,6 @@ type TodoGroupsProps = {
   onDelete: (todo: Todo) => void;
 };
 
-/** Open todos under To-do, or the empty state when there are none; then the completed ones. */
 function TodoGroups({todos, onToggle, onDelete}: TodoGroupsProps) {
   const {t} = useTranslation();
   const open = todos.filter(({done}) => !done);

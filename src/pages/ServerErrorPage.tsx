@@ -13,7 +13,6 @@ export function ServerErrorPage() {
         <Heading as="h1" fontSize="heading.3" fontWeight="heading.1">
           {t('error.title')}
         </Heading>
-        {/* A full page load, so nothing of the crashed state survives. */}
         <Button asChild>
           <a href="/">{t('error.home')}</a>
         </Button>

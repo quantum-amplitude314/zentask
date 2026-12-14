@@ -6,7 +6,6 @@ import {settle} from '../api/settle';
 import logoUrl from '../assets/logo-full.svg';
 import {useAuth, useUser} from '../auth/AuthContext';
 
-/** The logo and the user's menu, which holds Log out. */
 export function TopBar() {
   const {t} = useTranslation();
   const {setUser} = useAuth();
@@ -15,7 +14,6 @@ export function TopBar() {
 
   const logOut = async () => {
     const result = await settle(api.POST('/api/logout'));
-    // 401: the session had already ended.
     if (result.ok || result.status === 401) setUser(null);
     else setLogOutFailed(true);
   };

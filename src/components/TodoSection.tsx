@@ -9,7 +9,6 @@ type TodoSectionProps = {
   onDelete: (todo: Todo) => void;
 };
 
-/** A titled group of the list, such as To-do or Completed. */
 export function TodoSection({title, todos, onToggle, onDelete}: TodoSectionProps) {
   const headingId = useId();
 

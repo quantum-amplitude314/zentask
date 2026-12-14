@@ -1,7 +1,6 @@
 import {Button, Stack, Text} from '@chakra-ui/react';
 import {useTranslation} from 'react-i18next';
 
-/** A failed request: a message and a Retry button. */
 export function RequestError({onRetry}: {onRetry: () => void}) {
   const {t} = useTranslation();
 

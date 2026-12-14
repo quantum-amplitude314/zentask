@@ -5,7 +5,6 @@ import logoUrl from '../assets/logo-full.svg';
 import {useAuth} from '../auth/AuthContext';
 import {Card} from '../components/Card';
 
-/** Login and register, each in a card under the logo; a logged-in user goes to the list. */
 export function GuestLayout() {
   const {t} = useTranslation();
   const {user} = useAuth();

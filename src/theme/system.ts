@@ -5,8 +5,6 @@ type TokenTree<T> = {
   [K in keyof T]: T[K] extends string | number ? {value: T[K]} : TokenTree<T[K]>;
 };
 
-// Chakra takes every token as {value}; tokens.ts stays framework-free. The return type is
-// explicit because the function calls itself.
 const toTokenTree = <T extends object>(values: T): TokenTree<T> => {
   const tree = Object.fromEntries(
     Object.entries(values).map(([key, value]) => [
@@ -25,15 +23,14 @@ const config = defineConfig({
       fonts: {
         body: {value: fontFamily},
         heading: {value: fontFamily},
-        // The prototype's, for todo keys.
         mono: {value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'},
       },
       fontSizes: toTokenTree(fontSizes),
       fontWeights: toTokenTree(fontWeights),
       radii: toTokenTree(radii),
+      cursor: {menuitem: {value: 'pointer'}, checkbox: {value: 'pointer'}},
     },
     recipes: {
-      // The prototype's pill buttons, as its hand-off note asks; solid is its primary button.
       button: {
         base: {borderRadius: 'button'},
         variants: {
@@ -42,7 +39,6 @@ const config = defineConfig({
           },
         },
       },
-      // The prototype's inputs: a gray border on white, brand when focused, danger when invalid.
       input: {
         base: {
           borderRadius: '4px',

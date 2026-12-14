@@ -20,7 +20,6 @@ export function RegisterPage() {
     setFormError(undefined);
     const result = await settle(api.POST('/api/register', {body: credentials}));
     setSubmitting(false);
-    // Register logs the new user in; the guest layout sends them on to the list.
     if (result.ok) setUser(result.data);
     else if (result.status === 422) setFieldErrors(result.fieldErrors);
     else setFormError(t('request.failed'));

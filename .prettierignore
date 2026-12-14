@@ -48,5 +48,4 @@ Thumbs.db
 /.eslintcache
 prototype
 
-# backend: PHP with its own tooling
 /api

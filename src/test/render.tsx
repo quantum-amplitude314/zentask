@@ -6,7 +6,6 @@ import {MemoryRouter} from 'react-router';
 import '../i18n/i18n';
 import {system} from '../theme/system';
 
-/** Renders the UI at a URL with the app's providers, and returns a user to act with. */
 export const renderAt = (path: string, ui: ReactNode) => {
   const user = userEvent.setup();
   const rendered = render(
