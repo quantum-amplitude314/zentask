@@ -1,0 +1,42 @@
+services:
+  php:
+    build:
+      context: ./api
+      target: frankenphp_dev
+    restart: unless-stopped
+    environment:
+      # Plain HTTP; the Vite dev server proxies /api here
+      SERVER_NAME: ":80"
+      DATABASE_URL: "postgresql://app:!ChangeMe!@database:5432/app?serverVersion=19&charset=utf8"
+      # See https://xdebug.org/docs/all_settings#mode
+      XDEBUG_MODE: "${XDEBUG_MODE:-develop}"
+    volumes:
+      - ./api:/app
+      - ./api/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
+      - ./api/frankenphp/conf.d/20-app.dev.ini:/usr/local/etc/php/app.conf.d/20-app.dev.ini:ro
+      # Keep var/ off the bind mount
+      - /app/var
+    ports:
+      - "8000:80"
+    extra_hosts:
+      # Ensure that host.docker.internal is correctly defined on Linux
+      - host.docker.internal:host-gateway
+    depends_on:
+      - database
+
+  database:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: "!ChangeMe!"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "app", "-U", "app"]
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    volumes:
+      - database_data:/var/lib/postgresql
+
+volumes:
+  database_data:

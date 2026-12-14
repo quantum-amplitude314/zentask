@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "scripts": {
+    "api:composer": "docker compose exec php composer",
+    "api:console": "docker compose exec php bin/console",
+    "api:test": "docker compose exec php composer test"
+  }
+}
