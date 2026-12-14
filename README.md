@@ -16,6 +16,9 @@ docker compose up
 This starts the API on http://localhost:8000 and the PostgreSQL database. The first start installs
 the PHP dependencies.
 
+The OpenAPI schema is at http://localhost:8000/api/doc.json. The backend tests check every
+response against it.
+
 With the containers running:
 
 ```sh

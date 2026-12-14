@@ -15,7 +15,7 @@ final class AuthTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
         self::assertSame(['username' => 'alice'], $this->responseJson());
 
-        $this->client->jsonRequest('GET', '/api/me');
+        $this->request('GET', '/api/me');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['username' => 'alice'], $this->responseJson());
@@ -33,7 +33,7 @@ final class AuthTest extends ApiTestCase
     #[DataProvider('invalidCredentials')]
     public function testRegisterValidatesTheCredentials(string $username, string $password, string $violatedProperty): void
     {
-        $this->client->jsonRequest('POST', '/api/register', ['username' => $username, 'password' => $password]);
+        $this->request('POST', '/api/register', ['username' => $username, 'password' => $password]);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame([$violatedProperty], $this->violatedProperties());
@@ -52,6 +52,7 @@ final class AuthTest extends ApiTestCase
         $this->client->request('POST', '/api/register', server: ['CONTENT_TYPE' => 'application/json'], content: '{');
 
         self::assertResponseStatusCodeSame(400);
+        $this->assertResponseMatchesDocument();
     }
 
     public function testLoginStartsASession(): void
@@ -64,7 +65,7 @@ final class AuthTest extends ApiTestCase
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['username' => 'alice'], $this->responseJson());
 
-        $this->client->jsonRequest('GET', '/api/me');
+        $this->request('GET', '/api/me');
 
         self::assertResponseStatusCodeSame(200);
     }
@@ -79,9 +80,17 @@ final class AuthTest extends ApiTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
+    public function testLoginRefusesABodyThatIsNotJson(): void
+    {
+        $this->client->request('POST', '/api/login', ['username' => 'alice', 'password' => self::PASSWORD]);
+
+        self::assertResponseStatusCodeSame(400);
+        $this->assertResponseMatchesDocument();
+    }
+
     public function testCurrentUserNeedsASession(): void
     {
-        $this->client->jsonRequest('GET', '/api/me');
+        $this->request('GET', '/api/me');
 
         self::assertResponseStatusCodeSame(401);
     }
@@ -90,11 +99,11 @@ final class AuthTest extends ApiTestCase
     {
         $this->register('alice');
 
-        $this->client->jsonRequest('POST', '/api/logout');
+        $this->request('POST', '/api/logout');
 
         self::assertResponseStatusCodeSame(204);
 
-        $this->client->jsonRequest('GET', '/api/me');
+        $this->request('GET', '/api/me');
 
         self::assertResponseStatusCodeSame(401);
     }
@@ -119,12 +128,12 @@ final class AuthTest extends ApiTestCase
 
     private function register(string $username): void
     {
-        $this->client->jsonRequest('POST', '/api/register', ['username' => $username, 'password' => self::PASSWORD]);
+        $this->request('POST', '/api/register', ['username' => $username, 'password' => self::PASSWORD]);
     }
 
     private function login(string $username, string $password): void
     {
-        $this->client->jsonRequest('POST', '/api/login', ['username' => $username, 'password' => $password]);
+        $this->request('POST', '/api/login', ['username' => $username, 'password' => $password]);
     }
 
     /** @return list<string> */

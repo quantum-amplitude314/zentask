@@ -44,7 +44,7 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First');
         $this->createTodo('Second');
-        $this->client->jsonRequest('DELETE', '/api/todos/ZEN00002');
+        $this->request('DELETE', '/api/todos/ZEN00002');
 
         $this->createTodo('Third');
 
@@ -67,7 +67,7 @@ final class TodoTest extends ApiTestCase
     #[DataProvider('invalidTodos')]
     public function testCreateValidatesTheTodo(array $payload): void
     {
-        $this->client->jsonRequest('POST', '/api/todos', $payload);
+        $this->request('POST', '/api/todos', $payload);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['title'], $this->violatedProperties());
@@ -79,7 +79,7 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First');
 
-        $this->client->jsonRequest('PUT', '/api/todos/ZEN00001', $payload);
+        $this->request('PUT', '/api/todos/ZEN00001', $payload);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['title'], $this->violatedProperties());
@@ -99,7 +99,7 @@ final class TodoTest extends ApiTestCase
         $this->createTodo('Bob first');
         $this->logInAs('alice');
 
-        $this->client->jsonRequest('GET', '/api/todos');
+        $this->request('GET', '/api/todos');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['First', 'Second'], array_column($this->responseJson(), 'title'));
@@ -110,7 +110,7 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First', 'Details');
 
-        $this->client->jsonRequest('GET', '/api/todos/ZEN00001');
+        $this->request('GET', '/api/todos/ZEN00001');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['key' => 'ZEN00001', 'title' => 'First', 'description' => 'Details', 'done' => false], $this->responseJson());
@@ -120,7 +120,7 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First', 'Details');
 
-        $this->client->jsonRequest('PUT', '/api/todos/ZEN00001', ['title' => 'Renamed', 'description' => 'New details']);
+        $this->request('PUT', '/api/todos/ZEN00001', ['title' => 'Renamed', 'description' => 'New details']);
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['key' => 'ZEN00001', 'title' => 'Renamed', 'description' => 'New details', 'done' => false], $this->responseJson());
@@ -130,12 +130,12 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First');
 
-        $this->client->jsonRequest('POST', '/api/todos/ZEN00001/complete');
+        $this->request('POST', '/api/todos/ZEN00001/complete');
 
         self::assertResponseStatusCodeSame(200);
         self::assertTrue($this->responseJson()['done']);
 
-        $this->client->jsonRequest('POST', '/api/todos/ZEN00001/incomplete');
+        $this->request('POST', '/api/todos/ZEN00001/incomplete');
 
         self::assertResponseStatusCodeSame(200);
         self::assertFalse($this->responseJson()['done']);
@@ -145,11 +145,11 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First');
 
-        $this->client->jsonRequest('DELETE', '/api/todos/ZEN00001');
+        $this->request('DELETE', '/api/todos/ZEN00001');
 
         self::assertResponseStatusCodeSame(204);
 
-        $this->client->jsonRequest('GET', '/api/todos/ZEN00001');
+        $this->request('GET', '/api/todos/ZEN00001');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -160,7 +160,7 @@ final class TodoTest extends ApiTestCase
         $this->createTodo('Alice only');
         $this->logInAs('bob');
 
-        $this->client->jsonRequest($method, $path, ['title' => 'Taken over']);
+        $this->request($method, $path, ['title' => 'Taken over']);
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -179,7 +179,7 @@ final class TodoTest extends ApiTestCase
     {
         $this->createTodo('First');
 
-        $this->client->jsonRequest('GET', '/api/todos/'.$key);
+        $this->request('GET', '/api/todos/'.$key);
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -195,7 +195,7 @@ final class TodoTest extends ApiTestCase
     {
         $this->client->getCookieJar()->clear();
 
-        $this->client->jsonRequest('GET', '/api/todos');
+        $this->request('GET', '/api/todos');
 
         self::assertResponseStatusCodeSame(401);
     }
@@ -215,7 +215,7 @@ final class TodoTest extends ApiTestCase
     private function createTodo(string $title, ?string $description = null): void
     {
         $payload = null === $description ? ['title' => $title] : ['title' => $title, 'description' => $description];
-        $this->client->jsonRequest('POST', '/api/todos', $payload);
+        $this->request('POST', '/api/todos', $payload);
     }
 
     private function entityManager(): EntityManagerInterface

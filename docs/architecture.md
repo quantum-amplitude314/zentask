@@ -4,8 +4,8 @@
 
 - Backend: PHP 8.5 and Symfony 8.2 on FrankenPHP, in Docker.
 - Database: PostgreSQL 19 with Doctrine ORM and Doctrine Migrations.
-- Tests: PHPUnit. Each test runs in a transaction that is rolled back afterwards (DAMA
-  DoctrineTestBundle).
+- API documentation: NelmioApiDocBundle (OpenAPI).
+- Tests: PHPUnit.
 
 ## Layout
 
@@ -27,16 +27,14 @@ package.json   scripts that run the backend tools in the container
 - The API serves plain HTTP on port 8000.
 - PHP and Composer run only in the container. The root `package.json` scripts wrap them:
   `api:composer`, `api:console` and `api:test`.
-- Tests use a separate `app_test` database on the same server. `npm run api:test` creates and
-  migrates it when needed.
 
 ## Auth
 
 - A session cookie (httpOnly, `SameSite=Lax`) carries the login; nothing goes to `localStorage`.
-- CSRF protection needs no token: a state-changing request must come from the same origin. Symfony's
-  stateless CSRF check reads `Sec-Fetch-Site`, else the `Origin` or `Referer` header.
-- Passwords are 8 to 64 characters, as the OWASP Authentication Cheat Sheet recommends, and Symfony's
-  `auto` hasher stores them.
+- CSRF protection needs no token: a state-changing request must come from the same origin.
+  Symfony's stateless CSRF check reads `Sec-Fetch-Site`, else the `Origin` or `Referer` header.
+- Passwords are 8 to 64 characters, as the OWASP Authentication Cheat Sheet recommends, and
+  Symfony's `auto` hasher stores them.
 
 ## Todos
 
@@ -48,7 +46,23 @@ package.json   scripts that run the backend tools in the container
 - The digit count caps the todos a user can create: 99,999 with 5 digits. The next create answers
   409.
 - Another user's todo answers 404, the same as a missing one.
-- A test runs creates for one user in parallel processes and checks the numbers.
+
+## OpenAPI
+
+- NelmioApiDocBundle generates the schema at `/api/doc.json` from the routes, the request and
+  response DTOs and their validation constraints.
+- The statuses of each endpoint are attributes on the controller actions. The error responses they
+  share and the session cookie as the auth method are in `api/config/packages/nelmio_api_doc.yaml`.
+
+## Tests
+
+- Most tests send HTTP requests through Symfony's test client against a real PostgreSQL database,
+  `app_test` on the same server. `npm run api:test` creates and migrates it when needed.
+- Each test runs in a transaction that is rolled back afterwards (DAMA DoctrineTestBundle).
+- Every API test checks its response against the OpenAPI schema: the status must be listed and the
+  body must match the schema. The schema cannot drift from the API unnoticed.
+- One test runs creates for one user in parallel processes and checks that the numbers are
+  consecutive. It commits its data and removes it at the end.
 
 ## Dependencies
 

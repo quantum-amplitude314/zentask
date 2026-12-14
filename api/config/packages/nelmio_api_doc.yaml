@@ -1,0 +1,76 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Zentask API
+            version: 1.0.0
+        security:
+            - session: []
+        components:
+            securitySchemes:
+                session:
+                    type: apiKey
+                    in: cookie
+                    name: PHPSESSID
+            schemas:
+                Problem:
+                    description: Problem Details (RFC 9457), as Symfony renders errors.
+                    type: object
+                    required: [type, title, status, detail]
+                    properties:
+                        type: { type: string }
+                        title: { type: string }
+                        status: { type: integer }
+                        detail: { type: string }
+                ValidationProblem:
+                    allOf:
+                        - $ref: '#/components/schemas/Problem'
+                        - type: object
+                          required: [violations]
+                          properties:
+                              violations:
+                                  type: array
+                                  items:
+                                      type: object
+                                      required: [propertyPath, title]
+                                      properties:
+                                          propertyPath: { type: string }
+                                          title: { type: string, description: The message to show under the field. }
+            responses:
+                BadRequest:
+                    description: The body is not valid JSON.
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                Unauthorized:
+                    description: No session.
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                Forbidden:
+                    description: The request does not come from the same origin (Sec-Fetch-Site, else Origin or Referer).
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                TodoNotFound:
+                    description: No todo with this key belongs to the current user.
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                TodoKeysExhausted:
+                    description: The user has used every todo key the configured digit count allows.
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                EditConflict:
+                    description: Another request changed the todo at the same time.
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/Problem' }
+                ValidationFailed:
+                    description: The body breaks a validation rule.
+                    content:
+                        application/problem+json:
+                            schema: { $ref: '#/components/schemas/ValidationProblem' }
+    areas:
+        path_patterns:
+            - ^/api(?!/doc\.json$)
