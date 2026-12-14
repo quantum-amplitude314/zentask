@@ -21,7 +21,15 @@
   "register.toLogin": "Log in",
   "request.failed": "Something went wrong. Please try again.",
   "request.retry": "Retry",
+  "todo.actions": "More actions for {{title}}",
+  "todo.complete": "Complete",
+  "todo.delete": "Delete",
+  "todo.markIncomplete": "Mark as incomplete",
+  "todos.completed": "Completed",
+  "todos.emptyText": "There is no more task to do.",
+  "todos.emptyTitle": "You are amazing!",
   "todos.greeting": "Hello {{username}}!",
+  "todos.toDo": "To-do",
   "user.logOut": "Log out",
   "user.logOutFailed": "Logging out failed. Please try again."
 }

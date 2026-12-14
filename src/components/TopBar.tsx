@@ -24,7 +24,10 @@ export function TopBar() {
     <header>
       <Flex align="center" justify="space-between" py="6">
         <Image src={logoUrl} alt={t('app.title')} h="28px" />
-        <Menu.Root onSelect={({value}) => value === 'logOut' && logOut()}>
+        <Menu.Root
+          positioning={{placement: 'bottom-end'}}
+          onSelect={({value}) => value === 'logOut' && logOut()}
+        >
           <Menu.Trigger asChild>
             <Button variant="plain" size="sm" fontWeight="text.alternative" px="0">
               <Avatar.Root size="2xs">

@@ -9,7 +9,10 @@ const usernameInput = () => screen.findByRole('textbox', {name: /Username/});
 const passwordInput = () => screen.getByLabelText(/Password/, {selector: 'input'});
 const logInButton = () => screen.getByRole('button', {name: 'Log in'});
 
-beforeEach(() => reply('GET /api/me', {status: 401}));
+beforeEach(() => {
+  reply('GET /api/me', {status: 401});
+  reply('GET /api/todos', {status: 200, body: []});
+});
 
 test('logging in opens the list', async () => {
   reply('POST /api/login', {status: 200, body: {username: 'anna'}});

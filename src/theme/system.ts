@@ -22,7 +22,12 @@ const config = defineConfig({
   theme: {
     tokens: {
       colors: toTokenTree(colors),
-      fonts: {body: {value: fontFamily}, heading: {value: fontFamily}},
+      fonts: {
+        body: {value: fontFamily},
+        heading: {value: fontFamily},
+        // The prototype's, for todo keys.
+        mono: {value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'},
+      },
       fontSizes: toTokenTree(fontSizes),
       fontWeights: toTokenTree(fontWeights),
       radii: toTokenTree(radii),

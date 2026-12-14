@@ -33,7 +33,8 @@ package.json   frontend dependencies and scripts, and scripts that run the backe
 
 - On start, the app asks the API who is logged in (`GET /api/me`): login and register are for
   visitors, the rest for logged-in users.
-- State stays in the screens; React context holds only the current user.
+- State stays in the screens; React context holds only the current user. A small hook loads a
+  screen's data, and changes wait for the server's answer.
 - The API types are generated from the OpenAPI schema, and openapi-fetch checks every call against
   them, so a changed API fails the type check.
 - A failed load shows an error with a Retry button, a failed form an error above its submit button,
