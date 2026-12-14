@@ -15,7 +15,8 @@
 ```
 src/           React frontend
   pages/       screens: they load data and handle requests
-  components/  building blocks that take props only, and the canSave utility
+  components/  building blocks that take props only
+  domain/      the task form's save rule, canSave
   layouts/     the visitor and logged-in page frames
   api/         generated API types, the client and the data hooks
   auth/        the current user's context

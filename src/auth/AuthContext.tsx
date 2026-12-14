@@ -1,11 +1,9 @@
 import {createContext, type ReactNode, useContext, useEffect, useState} from 'react';
 import {api} from '../api/client';
-import type {components} from '../api/schema';
 import {settle} from '../api/settle';
+import type {User} from '../api/types';
 import {DelayedSpinner} from '../components/DelayedSpinner';
 import {RequestError} from '../components/RequestError';
-
-export type User = components['schemas']['UserResponse'];
 
 type Session = {status: 'loading'} | {status: 'failed'} | {status: 'ready'; user: User | null};
 
@@ -21,9 +19,10 @@ export function AuthProvider({children}: {children: ReactNode}) {
     let ignore = false;
     settle(api.GET('/api/me')).then((result) => {
       if (ignore) return;
-      if (result.ok) setSession({status: 'ready', user: result.data});
-      else if (result.status === 401) setSession({status: 'ready', user: null});
-      else setSession({status: 'failed'});
+      if (result.ok) return setSession({status: 'ready', user: result.data});
+      if (result.status === 401) return setSession({status: 'ready', user: null});
+
+      setSession({status: 'failed'});
     });
 
     return () => {

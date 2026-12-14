@@ -14,13 +14,13 @@ const meeting = {
 const detailUrl = '/todos/ZEN00001';
 
 beforeEach(() => {
-  reply('GET /api/me', {status: 200, body: {username: 'anna'}});
-  reply('GET /api/todos', {status: 200, body: [meeting]});
+  reply({'GET /api/me': {status: 200, body: {username: 'anna'}}});
+  reply({'GET /api/todos': {status: 200, body: [meeting]}});
 });
 
 test('clicking a todo opens its detail in full', async () => {
-  reply('GET /api/todos/{key}', {status: 200, body: meeting});
-  const {user} = renderAt('/', <App />);
+  reply({'GET /api/todos/{key}': {status: 200, body: meeting}});
+  const {user} = renderAt({path: '/', ui: <App />});
 
   await user.click(await screen.findByRole('link', {name: meeting.title}));
 
@@ -33,16 +33,16 @@ test('clicking a todo opens its detail in full', async () => {
 });
 
 test('a todo without a description says so', async () => {
-  reply('GET /api/todos/{key}', {status: 200, body: {...meeting, description: ''}});
-  renderAt(detailUrl, <App />);
+  reply({'GET /api/todos/{key}': {status: 200, body: {...meeting, description: ''}}});
+  renderAt({path: detailUrl, ui: <App />});
 
   expect(await screen.findByText('No description.')).toBeInTheDocument();
 });
 
 test('the toggle marks the todo as completed', async () => {
-  reply('GET /api/todos/{key}', {status: 200, body: meeting});
-  reply('POST /api/todos/{key}/complete', {status: 200, body: {...meeting, done: true}});
-  const {user} = renderAt(detailUrl, <App />);
+  reply({'GET /api/todos/{key}': {status: 200, body: meeting}});
+  reply({'POST /api/todos/{key}/complete': {status: 200, body: {...meeting, done: true}}});
+  const {user} = renderAt({path: detailUrl, ui: <App />});
 
   await user.click(await screen.findByRole('button', {name: 'Mark as completed'}));
 
@@ -50,9 +50,9 @@ test('the toggle marks the todo as completed', async () => {
 });
 
 test('delete returns to the list', async () => {
-  reply('GET /api/todos/{key}', {status: 200, body: meeting});
-  reply('DELETE /api/todos/{key}', {status: 204});
-  const {user} = renderAt(detailUrl, <App />);
+  reply({'GET /api/todos/{key}': {status: 200, body: meeting}});
+  reply({'DELETE /api/todos/{key}': {status: 204}});
+  const {user} = renderAt({path: detailUrl, ui: <App />});
 
   await user.click(await screen.findByRole('button', {name: 'Delete'}));
 
@@ -63,8 +63,8 @@ test('delete returns to the list', async () => {
 });
 
 test('a missing todo leads to the list', async () => {
-  reply('GET /api/todos/{key}', {status: 404});
-  renderAt(detailUrl, <App />);
+  reply({'GET /api/todos/{key}': {status: 404}});
+  renderAt({path: detailUrl, ui: <App />});
 
   expect(await screen.findByRole('heading', {name: 'Hello anna!'})).toBeInTheDocument();
   expect(fakeApi.GET).toHaveBeenCalledWith('/api/todos/{key}', {

@@ -3,7 +3,7 @@ import {renderAt} from '../test/render';
 import {PasswordInput} from './PasswordInput';
 
 test('the eye button shows and hides the password', async () => {
-  const {user} = renderAt('/', <PasswordInput aria-label="Password" />);
+  const {user} = renderAt({path: '/', ui: <PasswordInput aria-label="Password" />});
   const input = screen.getByLabelText('Password', {selector: 'input'});
 
   expect(input).toHaveAttribute('type', 'password');

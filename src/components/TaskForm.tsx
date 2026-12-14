@@ -3,9 +3,10 @@ import {type ChangeEvent, type FormEvent, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router';
 import type {FieldErrors} from '../api/settle';
+import type {TaskValues} from '../api/types';
 import forwardIcon from '../assets/icons/icon-forward.svg';
+import {canSave, trimmed} from '../domain/canSave';
 import {AssetIcon} from './AssetIcon';
-import {canSave, type TaskValues, trimmed} from './canSave';
 import {ErrorMessage} from './ErrorMessage';
 import {FormField} from './FormField';
 

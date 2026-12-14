@@ -7,15 +7,20 @@ export type Loaded<T> =
   | {status: 'failed'; httpStatus: number}
   | {status: 'ready'; data: T};
 
-export const useLoad = <T>(key: string, load: () => Promise<Settled<T>>) => {
+type LoadOptions<T> = {key: string; load: () => Promise<Settled<T>>};
+
+export const useLoad = <T>({key, load}: LoadOptions<T>) => {
   const {setUser} = useAuth();
   const [state, setState] = useState<Loaded<T>>({status: 'loading'});
   const [attempt, setAttempt] = useState(0);
   const loadLatest = useEffectEvent(load);
   const show = useEffectEvent((result: Settled<T>) => {
-    if (result.ok) setState({status: 'ready', data: result.data});
-    else if (result.status === 401) setUser(null);
-    else setState({status: 'failed', httpStatus: result.status});
+    if (result.ok) return setState({status: 'ready', data: result.data});
+
+    const {status} = result;
+    if (status === 401) return setUser(null);
+
+    setState({status: 'failed', httpStatus: status});
   });
 
   useEffect(() => {

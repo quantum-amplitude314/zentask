@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {useAuth} from '../auth/AuthContext';
-import type {Todo} from '../components/TodoItem';
 import {api} from './client';
 import {type Settled, settle} from './settle';
+import type {Todo} from './types';
 
 type TodoActionHandlers = {onToggled: (todo: Todo) => void; onDeleted: (key: string) => void};
 
@@ -13,9 +13,10 @@ export const useTodoActions = ({onToggled, onDeleted}: TodoActionHandlers) => {
   const run = async <T>({call, onDone}: {call: Promise<Settled<T>>; onDone: (data: T) => void}) => {
     setFailed(false);
     const result = await call;
-    if (result.ok) onDone(result.data);
-    else if (result.status === 401) setUser(null);
-    else setFailed(true);
+    if (result.ok) return onDone(result.data);
+    if (result.status === 401) return setUser(null);
+
+    setFailed(true);
   };
 
   const toggle = ({key, done}: Todo) => {

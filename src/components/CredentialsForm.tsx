@@ -1,15 +1,13 @@
 import {Button, Input} from '@chakra-ui/react';
 import {type FormEvent, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import type {components} from '../api/schema';
 import type {FieldErrors} from '../api/settle';
+import type {Credentials} from '../api/types';
 import forwardIcon from '../assets/icons/icon-forward.svg';
 import {AssetIcon} from './AssetIcon';
 import {ErrorMessage} from './ErrorMessage';
 import {FormField} from './FormField';
 import {PasswordInput} from './PasswordInput';
-
-export type Credentials = components['schemas']['RegisterRequest'];
 
 type CredentialsFormProps = {
   submitLabel: string;

@@ -6,13 +6,16 @@ import {MemoryRouter} from 'react-router';
 import '../i18n/i18n';
 import {system} from '../theme/system';
 
-export const renderAt = (path: string, ui: ReactNode) => {
+type RenderAtOptions = {path: string; ui: ReactNode};
+
+export const renderAt = ({path, ui}: RenderAtOptions) => {
   const user = userEvent.setup();
-  const rendered = render(
+  const view = render(
     <ChakraProvider value={system}>
       <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
     </ChakraProvider>
   );
+  const rendered = {user, ...view};
 
-  return {user, ...rendered};
+  return rendered;
 };

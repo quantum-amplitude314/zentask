@@ -10,13 +10,13 @@ const passwordInput = () => screen.getByLabelText(/Password/, {selector: 'input'
 const registerButton = () => screen.getByRole('button', {name: 'Register'});
 
 beforeEach(() => {
-  reply('GET /api/me', {status: 401});
-  reply('GET /api/todos', {status: 200, body: []});
+  reply({'GET /api/me': {status: 401}});
+  reply({'GET /api/todos': {status: 200, body: []}});
 });
 
 test('registering opens the list', async () => {
-  reply('POST /api/register', {status: 201, body: {username: 'anna'}});
-  const {user} = renderAt('/register', <App />);
+  reply({'POST /api/register': {status: 201, body: {username: 'anna'}}});
+  const {user} = renderAt({path: '/register', ui: <App />});
 
   await user.type(await usernameInput(), 'anna');
   await user.type(passwordInput(), 'correct horse');
@@ -29,16 +29,18 @@ test('registering opens the list', async () => {
 });
 
 test('the server’s messages show under their fields', async () => {
-  reply('POST /api/register', {
-    status: 422,
-    body: {
-      violations: [
-        {propertyPath: 'username', title: 'This value is already used.'},
-        {propertyPath: 'password', title: 'This value is too short.'},
-      ],
+  reply({
+    'POST /api/register': {
+      status: 422,
+      body: {
+        violations: [
+          {propertyPath: 'username', title: 'This value is already used.'},
+          {propertyPath: 'password', title: 'This value is too short.'},
+        ],
+      },
     },
   });
-  const {user} = renderAt('/register', <App />);
+  const {user} = renderAt({path: '/register', ui: <App />});
 
   await user.type(await usernameInput(), 'anna');
   await user.type(passwordInput(), 'short');

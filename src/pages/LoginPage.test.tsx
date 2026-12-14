@@ -10,13 +10,13 @@ const passwordInput = () => screen.getByLabelText(/Password/, {selector: 'input'
 const logInButton = () => screen.getByRole('button', {name: 'Log in'});
 
 beforeEach(() => {
-  reply('GET /api/me', {status: 401});
-  reply('GET /api/todos', {status: 200, body: []});
+  reply({'GET /api/me': {status: 401}});
+  reply({'GET /api/todos': {status: 200, body: []}});
 });
 
 test('logging in opens the list', async () => {
-  reply('POST /api/login', {status: 200, body: {username: 'anna'}});
-  const {user} = renderAt('/login', <App />);
+  reply({'POST /api/login': {status: 200, body: {username: 'anna'}}});
+  const {user} = renderAt({path: '/login', ui: <App />});
 
   await user.type(await usernameInput(), 'anna');
   await user.type(passwordInput(), 'correct horse');
@@ -29,8 +29,8 @@ test('logging in opens the list', async () => {
 });
 
 test('wrong credentials show an error', async () => {
-  reply('POST /api/login', {status: 401, body: {error: 'Invalid credentials.'}});
-  const {user} = renderAt('/login', <App />);
+  reply({'POST /api/login': {status: 401, body: {error: 'Invalid credentials.'}}});
+  const {user} = renderAt({path: '/login', ui: <App />});
 
   await user.type(await usernameInput(), 'anna');
   await user.type(passwordInput(), 'wrong password');
@@ -40,7 +40,7 @@ test('wrong credentials show an error', async () => {
 });
 
 test('empty fields are mandatory and send nothing', async () => {
-  const {user} = renderAt('/login', <App />);
+  const {user} = renderAt({path: '/login', ui: <App />});
 
   await user.click(await screen.findByRole('button', {name: 'Log in'}));
 
@@ -50,8 +50,8 @@ test('empty fields are mandatory and send nothing', async () => {
 });
 
 test('a failed request shows an error', async () => {
-  reply('POST /api/login', 'network error');
-  const {user} = renderAt('/login', <App />);
+  reply({'POST /api/login': 'network error'});
+  const {user} = renderAt({path: '/login', ui: <App />});
 
   await user.type(await usernameInput(), 'anna');
   await user.type(passwordInput(), 'correct horse');

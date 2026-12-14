@@ -1,10 +1,11 @@
-import {Avatar, Button, Flex, Image, Menu, Portal, Text} from '@chakra-ui/react';
+import {Avatar, Button, Flex, Image, Menu, Portal} from '@chakra-ui/react';
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {api} from '../api/client';
 import {settle} from '../api/settle';
 import logoUrl from '../assets/logo-full.svg';
 import {useAuth, useUser} from '../auth/AuthContext';
+import {ErrorMessage} from './ErrorMessage';
 
 export function TopBar() {
   const {t} = useTranslation();
@@ -14,18 +15,16 @@ export function TopBar() {
 
   const logOut = async () => {
     const result = await settle(api.POST('/api/logout'));
-    if (result.ok || result.status === 401) setUser(null);
-    else setLogOutFailed(true);
+    if (result.ok || result.status === 401) return setUser(null);
+
+    setLogOutFailed(true);
   };
 
   return (
     <header>
       <Flex align="center" justify="space-between" py="6">
         <Image src={logoUrl} alt={t('app.title')} h="28px" />
-        <Menu.Root
-          positioning={{placement: 'bottom-end'}}
-          onSelect={({value}) => value === 'logOut' && logOut()}
-        >
+        <Menu.Root positioning={{placement: 'bottom-end'}}>
           <Menu.Trigger asChild>
             <Button variant="plain" size="sm" fontWeight="text.alternative" px="0">
               <Avatar.Root size="2xs">
@@ -37,16 +36,18 @@ export function TopBar() {
           <Portal>
             <Menu.Positioner>
               <Menu.Content>
-                <Menu.Item value="logOut">{t('user.logOut')}</Menu.Item>
+                <Menu.Item value="logOut" onSelect={logOut}>
+                  {t('user.logOut')}
+                </Menu.Item>
               </Menu.Content>
             </Menu.Positioner>
           </Portal>
         </Menu.Root>
       </Flex>
       {logOutFailed && (
-        <Text role="alert" color="text.danger" fontSize="text.small" textAlign="right" mb="4">
+        <ErrorMessage textAlign="right" mb="4">
           {t('user.logOutFailed')}
-        </Text>
+        </ErrorMessage>
       )}
     </header>
   );

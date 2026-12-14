@@ -8,12 +8,14 @@ const Broken = () => {
 
 test('a render error shows the 500 page with a way home', () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  renderAt(
-    '/',
-    <ErrorBoundary>
-      <Broken />
-    </ErrorBoundary>
-  );
+  renderAt({
+    path: '/',
+    ui: (
+      <ErrorBoundary>
+        <Broken />
+      </ErrorBoundary>
+    ),
+  });
 
   expect(screen.getByText('500')).toBeInTheDocument();
   expect(screen.getByRole('link', {name: 'Home'})).toHaveAttribute('href', '/');

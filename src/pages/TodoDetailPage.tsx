@@ -1,9 +1,8 @@
 import {Box, Button, Flex, Text} from '@chakra-ui/react';
 import {useTranslation} from 'react-i18next';
 import {Link, Navigate, useNavigate, useParams} from 'react-router';
-import {api} from '../api/client';
-import {settle} from '../api/settle';
-import {useLoad} from '../api/useLoad';
+import type {Todo} from '../api/types';
+import {useTodo} from '../api/useTodo';
 import {useTodoActions} from '../api/useTodoActions';
 import checkIcon from '../assets/icons/icon-check.svg';
 import forwardIcon from '../assets/icons/icon-forward.svg';
@@ -13,31 +12,28 @@ import {DelayedSpinner} from '../components/DelayedSpinner';
 import {ErrorMessage} from '../components/ErrorMessage';
 import {PageHeader} from '../components/PageHeader';
 import {RequestError} from '../components/RequestError';
-import type {Todo} from '../components/TodoItem';
 
 export function TodoDetailPage() {
   const {t} = useTranslation();
   const navigate = useNavigate();
   const {key = ''} = useParams();
-  const todo = useLoad(key, () => settle(api.GET('/api/todos/{key}', {params: {path: {key}}})));
-  const actions = useTodoActions({
-    onToggled: (changed) => todo.update(() => changed),
+  const {status, todo, missing, retry, update} = useTodo(key);
+  const {toggle, remove, failed} = useTodoActions({
+    onToggled: (changed) => update(() => changed),
     onDeleted: () => navigate('/', {replace: true}),
   });
-  const {state} = todo;
-  if (state.status === 'failed' && state.httpStatus === 404) return <Navigate to="/" replace />;
-  const loaded = state.status === 'ready' ? state.data : undefined;
+  if (missing) return <Navigate to="/" replace />;
 
   return (
     <Card>
-      <PageHeader title={loaded?.title} todoKey={loaded?.key} />
-      {state.status === 'loading' && <DelayedSpinner />}
-      {state.status === 'failed' && <RequestError onRetry={todo.retry} />}
-      {loaded && (
+      <PageHeader title={todo?.title} todoKey={todo?.key} />
+      {status === 'loading' && <DelayedSpinner />}
+      {status === 'failed' && <RequestError onRetry={retry} />}
+      {todo && (
         <>
-          <TodoDescription description={loaded.description} />
-          {actions.failed && <ErrorMessage mb="4">{t('request.failed')}</ErrorMessage>}
-          <TodoActions todo={loaded} onToggle={actions.toggle} onDelete={actions.remove} />
+          <TodoDescription description={todo.description} />
+          {failed && <ErrorMessage mb="4">{t('request.failed')}</ErrorMessage>}
+          <TodoActions todo={todo} onToggle={toggle} onDelete={remove} />
         </>
       )}
     </Card>

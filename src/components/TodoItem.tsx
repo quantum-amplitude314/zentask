@@ -1,12 +1,10 @@
 import {Box, IconButton, LinkBox, LinkOverlay, Menu, Portal, Text} from '@chakra-ui/react';
 import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router';
-import type {components} from '../api/schema';
+import type {Todo} from '../api/types';
 import moreIcon from '../assets/icons/icon-more.svg';
 import {AssetIcon} from './AssetIcon';
 import {RoundCheckbox} from './RoundCheckbox';
-
-export type Todo = components['schemas']['TodoResponse'];
 
 type TodoItemProps = {todo: Todo; onToggle: (todo: Todo) => void; onDelete: (todo: Todo) => void};
 

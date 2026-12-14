@@ -1,6 +1,7 @@
 import {Box, Heading} from '@chakra-ui/react';
 import {useId} from 'react';
-import {type Todo, TodoItem} from './TodoItem';
+import type {Todo} from '../api/types';
+import {TodoItem} from './TodoItem';
 
 type TodoSectionProps = {
   title: string;

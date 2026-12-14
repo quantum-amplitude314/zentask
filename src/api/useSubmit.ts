@@ -1,34 +1,37 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {useNavigate} from 'react-router';
 import {useAuth} from '../auth/AuthContext';
-import type {TaskValues} from '../components/canSave';
-import type {Todo} from '../components/TodoItem';
 import type {FieldErrors, Settled} from './settle';
 
-type TaskSubmitOptions = {
-  save: (values: TaskValues) => Promise<Settled<Todo>>;
+type SubmitOptions<V, R> = {
+  save: (values: V) => Promise<Settled<R>>;
+  onSaved: (data: R) => void;
   messages?: Partial<Record<number, string>>;
 };
 
-export const useTaskSubmit = ({save, messages = {}}: TaskSubmitOptions) => {
+export const useSubmit = <V, R>({save, onSaved, messages = {}}: SubmitOptions<V, R>) => {
   const {t} = useTranslation();
-  const navigate = useNavigate();
   const {setUser} = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
 
-  const submit = async (values: TaskValues) => {
+  const submit = async (values: V) => {
     setSubmitting(true);
     setFieldErrors({});
     setFormError(undefined);
     const result = await save(values);
     setSubmitting(false);
-    if (result.ok) navigate('/');
-    else if (result.status === 401) setUser(null);
-    else if (result.status === 422) setFieldErrors(result.fieldErrors);
-    else setFormError(messages[result.status] ?? t('request.failed'));
+    if (result.ok) return onSaved(result.data);
+
+    const {status} = result;
+    if (status === 422) return setFieldErrors(result.fieldErrors);
+
+    const message = messages[status];
+    if (message) return setFormError(message);
+    if (status === 401) return setUser(null);
+
+    setFormError(t('request.failed'));
   };
   const form = {submitting, fieldErrors, formError, onSubmit: submit};
 

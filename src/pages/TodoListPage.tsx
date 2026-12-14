@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router';
 import {api} from '../api/client';
 import {settle} from '../api/settle';
+import type {Todo} from '../api/types';
 import {useLoad} from '../api/useLoad';
 import {useTodoActions} from '../api/useTodoActions';
 import emptyUrl from '../assets/empty.svg';
@@ -13,7 +14,6 @@ import {Card} from '../components/Card';
 import {DelayedSpinner} from '../components/DelayedSpinner';
 import {ErrorMessage} from '../components/ErrorMessage';
 import {RequestError} from '../components/RequestError';
-import type {Todo} from '../components/TodoItem';
 import {TodoSection} from '../components/TodoSection';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
@@ -25,12 +25,13 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 export function TodoListPage() {
   const {t} = useTranslation();
   const {username} = useUser();
-  const todos = useLoad('todos', () => settle(api.GET('/api/todos')));
-  const actions = useTodoActions({
+  const {state, retry, update} = useLoad({key: 'todos', load: () => settle(api.GET('/api/todos'))});
+  const {toggle, remove, failed} = useTodoActions({
     onToggled: (changed) =>
-      todos.update((list) => list.map((todo) => (todo.key === changed.key ? changed : todo))),
-    onDeleted: (key) => todos.update((list) => list.filter((todo) => todo.key !== key)),
+      update((list) => list.map((todo) => (todo.key === changed.key ? changed : todo))),
+    onDeleted: (key) => update((list) => list.filter((todo) => todo.key !== key)),
   });
+  const {status} = state;
 
   return (
     <Card>
@@ -50,12 +51,10 @@ export function TodoListPage() {
           </Link>
         </Button>
       </Flex>
-      {actions.failed && <ErrorMessage>{t('request.failed')}</ErrorMessage>}
-      {todos.state.status === 'loading' && <DelayedSpinner />}
-      {todos.state.status === 'failed' && <RequestError onRetry={todos.retry} />}
-      {todos.state.status === 'ready' && (
-        <TodoGroups todos={todos.state.data} onToggle={actions.toggle} onDelete={actions.remove} />
-      )}
+      {failed && <ErrorMessage>{t('request.failed')}</ErrorMessage>}
+      {status === 'loading' && <DelayedSpinner />}
+      {status === 'failed' && <RequestError onRetry={retry} />}
+      {status === 'ready' && <TodoGroups todos={state.data} onToggle={toggle} onDelete={remove} />}
     </Card>
   );
 }

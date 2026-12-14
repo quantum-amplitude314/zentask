@@ -1,29 +1,20 @@
 import {Heading, Link, Text} from '@chakra-ui/react';
-import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Link as RouterLink} from 'react-router';
 import {api} from '../api/client';
-import {type FieldErrors, settle} from '../api/settle';
+import {settle} from '../api/settle';
+import type {Credentials} from '../api/types';
+import {useSubmit} from '../api/useSubmit';
 import {useAuth} from '../auth/AuthContext';
-import {type Credentials, CredentialsForm} from '../components/CredentialsForm';
+import {CredentialsForm} from '../components/CredentialsForm';
 
 export function RegisterPage() {
   const {t} = useTranslation();
   const {setUser} = useAuth();
-  const [submitting, setSubmitting] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string>();
-
-  const register = async (credentials: Credentials) => {
-    setSubmitting(true);
-    setFieldErrors({});
-    setFormError(undefined);
-    const result = await settle(api.POST('/api/register', {body: credentials}));
-    setSubmitting(false);
-    if (result.ok) setUser(result.data);
-    else if (result.status === 422) setFieldErrors(result.fieldErrors);
-    else setFormError(t('request.failed'));
-  };
+  const form = useSubmit({
+    save: (body: Credentials) => settle(api.POST('/api/register', {body})),
+    onSaved: setUser,
+  });
 
   return (
     <>
@@ -34,12 +25,9 @@ export function RegisterPage() {
         {t('register.intro')}
       </Text>
       <CredentialsForm
+        {...form}
         submitLabel={t('register.submit')}
         passwordAutoComplete="new-password"
-        submitting={submitting}
-        fieldErrors={fieldErrors}
-        formError={formError}
-        onSubmit={register}
       />
       <Text fontSize="text.small" color="text.secondary" textAlign="center" mt="4">
         {t('register.haveAccount')}{' '}

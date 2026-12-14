@@ -2,10 +2,10 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type Route = `${Method} ${string}`;
 type Reply = {status: number; body?: unknown} | 'network error';
 
-const replies = new Map<Route, Reply[]>();
+const replies = new Map<string, Reply[]>();
 
-export const reply = (route: Route, ...queued: Reply[]) => {
-  replies.set(route, queued);
+export const reply = (routes: Record<Route, Reply | Reply[]>) => {
+  for (const [route, queued] of Object.entries(routes)) replies.set(route, [queued].flat());
 };
 
 const respond = (method: Method) => async (path: string) => {
@@ -15,11 +15,12 @@ const respond = (method: Method) => async (path: string) => {
   const next = queue.length > 1 ? queue.shift()! : queue[0];
   if (next === 'network error') throw new TypeError('Failed to fetch');
 
-  const ok = next.status < 400;
+  const {status, body} = next;
+  const ok = status < 400;
   const result = {
-    data: ok ? next.body : undefined,
-    error: ok ? undefined : (next.body ?? {}),
-    response: {ok, status: next.status},
+    data: ok ? body : undefined,
+    error: ok ? undefined : (body ?? {}),
+    response: {ok, status},
   };
 
   return result;

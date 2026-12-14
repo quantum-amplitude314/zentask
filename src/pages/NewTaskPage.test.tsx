@@ -8,12 +8,12 @@ jest.mock('../api/client', () => ({api: jest.requireActual('../test/api').fakeAp
 const created = {key: 'ZEN00001', title: 'Buy milk', description: 'Two litres.', done: false};
 
 beforeEach(() => {
-  reply('GET /api/me', {status: 200, body: {username: 'anna'}});
-  reply('GET /api/todos', {status: 200, body: []});
+  reply({'GET /api/me': {status: 200, body: {username: 'anna'}}});
+  reply({'GET /api/todos': {status: 200, body: []}});
 });
 
 test('Create task stays disabled until the task has a name', async () => {
-  const {user} = renderAt('/', <App />);
+  const {user} = renderAt({path: '/', ui: <App />});
 
   await user.click(await screen.findByRole('link', {name: 'Add task'}));
 
@@ -27,12 +27,12 @@ test('Create task stays disabled until the task has a name', async () => {
 });
 
 test('creating a task returns to the list', async () => {
-  reply('POST /api/todos', {status: 201, body: created});
-  const {user} = renderAt('/todos/new', <App />);
+  reply({'POST /api/todos': {status: 201, body: created}});
+  const {user} = renderAt({path: '/todos/new', ui: <App />});
 
   await user.type(await screen.findByRole('textbox', {name: 'Task name'}), ' Buy milk ');
   await user.type(screen.getByRole('textbox', {name: 'Description (Optional)'}), 'Two litres.');
-  reply('GET /api/todos', {status: 200, body: [created]});
+  reply({'GET /api/todos': {status: 200, body: [created]}});
   await user.click(screen.getByRole('button', {name: 'Create task'}));
 
   expect(await screen.findByRole('link', {name: 'Buy milk'})).toBeInTheDocument();
@@ -42,11 +42,13 @@ test('creating a task returns to the list', async () => {
 });
 
 test('a rejected field shows its message under the field', async () => {
-  reply('POST /api/todos', {
-    status: 422,
-    body: {violations: [{propertyPath: 'title', title: 'This value is too long.'}]},
+  reply({
+    'POST /api/todos': {
+      status: 422,
+      body: {violations: [{propertyPath: 'title', title: 'This value is too long.'}]},
+    },
   });
-  const {user} = renderAt('/todos/new', <App />);
+  const {user} = renderAt({path: '/todos/new', ui: <App />});
 
   await user.type(await screen.findByRole('textbox', {name: 'Task name'}), 'Buy milk');
   await user.click(screen.getByRole('button', {name: 'Create task'}));
@@ -57,8 +59,8 @@ test('a rejected field shows its message under the field', async () => {
 });
 
 test('a failed create shows an error and keeps the values', async () => {
-  reply('POST /api/todos', 'network error');
-  const {user} = renderAt('/todos/new', <App />);
+  reply({'POST /api/todos': 'network error'});
+  const {user} = renderAt({path: '/todos/new', ui: <App />});
 
   await user.type(await screen.findByRole('textbox', {name: 'Task name'}), 'Buy milk');
   await user.click(screen.getByRole('button', {name: 'Create task'}));

@@ -16,11 +16,11 @@ const lunch = {key: 'ZEN00003', title: 'Lunch with Eddie', description: '', done
 const openQuickActions = async (user: ReturnType<typeof renderAt>['user'], title: string) =>
   user.click(await screen.findByRole('button', {name: `More actions for ${title}`}));
 
-beforeEach(() => reply('GET /api/me', {status: 200, body: {username: 'anna'}}));
+beforeEach(() => reply({'GET /api/me': {status: 200, body: {username: 'anna'}}}));
 
 test('the list shows open and completed todos apart', async () => {
-  reply('GET /api/todos', {status: 200, body: [meeting, lunch]});
-  renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 200, body: [meeting, lunch]}});
+  renderAt({path: '/', ui: <App />});
 
   const toDo = await screen.findByRole('region', {name: 'To-do'});
   expect(within(toDo).getByText(meeting.title)).toBeInTheDocument();
@@ -31,16 +31,16 @@ test('the list shows open and completed todos apart', async () => {
 });
 
 test('no open todos shows the empty state', async () => {
-  reply('GET /api/todos', {status: 200, body: []});
-  renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 200, body: []}});
+  renderAt({path: '/', ui: <App />});
 
   expect(await screen.findByText('You are amazing!')).toBeInTheDocument();
   expect(screen.getByText('There is no more task to do.')).toBeInTheDocument();
 });
 
 test('a failed load shows Retry, which loads again', async () => {
-  reply('GET /api/todos', 'network error', {status: 200, body: [meeting]});
-  const {user} = renderAt('/', <App />);
+  reply({'GET /api/todos': ['network error', {status: 200, body: [meeting]}]});
+  const {user} = renderAt({path: '/', ui: <App />});
 
   await user.click(await screen.findByRole('button', {name: 'Retry'}));
 
@@ -48,8 +48,8 @@ test('a failed load shows Retry, which loads again', async () => {
 });
 
 test('an ended session leads to the login page', async () => {
-  reply('GET /api/todos', {status: 401});
-  renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 401}});
+  renderAt({path: '/', ui: <App />});
 
   expect(
     await screen.findByRole('heading', {name: 'It’s good to have you back!'})
@@ -57,9 +57,9 @@ test('an ended session leads to the login page', async () => {
 });
 
 test('quick actions complete a todo', async () => {
-  reply('GET /api/todos', {status: 200, body: [meeting]});
-  reply('POST /api/todos/{key}/complete', {status: 200, body: {...meeting, done: true}});
-  const {user} = renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 200, body: [meeting]}});
+  reply({'POST /api/todos/{key}/complete': {status: 200, body: {...meeting, done: true}}});
+  const {user} = renderAt({path: '/', ui: <App />});
 
   await openQuickActions(user, meeting.title);
   await user.click(await screen.findByRole('menuitem', {name: 'Complete'}));
@@ -72,9 +72,9 @@ test('quick actions complete a todo', async () => {
 });
 
 test('quick actions delete a todo', async () => {
-  reply('GET /api/todos', {status: 200, body: [meeting]});
-  reply('DELETE /api/todos/{key}', {status: 204});
-  const {user} = renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 200, body: [meeting]}});
+  reply({'DELETE /api/todos/{key}': {status: 204}});
+  const {user} = renderAt({path: '/', ui: <App />});
 
   await openQuickActions(user, meeting.title);
   await user.click(await screen.findByRole('menuitem', {name: 'Delete'}));
@@ -86,9 +86,9 @@ test('quick actions delete a todo', async () => {
 });
 
 test('the checkbox marks a completed todo as incomplete', async () => {
-  reply('GET /api/todos', {status: 200, body: [lunch]});
-  reply('POST /api/todos/{key}/incomplete', {status: 200, body: {...lunch, done: false}});
-  const {user} = renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 200, body: [lunch]}});
+  reply({'POST /api/todos/{key}/incomplete': {status: 200, body: {...lunch, done: false}}});
+  const {user} = renderAt({path: '/', ui: <App />});
 
   const checkbox = await screen.findByRole('checkbox', {name: lunch.title});
   expect(checkbox).toBeChecked();
@@ -99,9 +99,9 @@ test('the checkbox marks a completed todo as incomplete', async () => {
 });
 
 test('a failed action shows an error', async () => {
-  reply('GET /api/todos', {status: 200, body: [meeting]});
-  reply('POST /api/todos/{key}/complete', 'network error');
-  const {user} = renderAt('/', <App />);
+  reply({'GET /api/todos': {status: 200, body: [meeting]}});
+  reply({'POST /api/todos/{key}/complete': 'network error'});
+  const {user} = renderAt({path: '/', ui: <App />});
 
   await openQuickActions(user, meeting.title);
   await user.click(await screen.findByRole('menuitem', {name: 'Complete'}));

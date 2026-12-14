@@ -9,9 +9,9 @@ const lunch = {key: 'ZEN00003', title: 'Lunch with Eddie', description: 'At noon
 const editUrl = '/todos/ZEN00003/edit';
 
 beforeEach(() => {
-  reply('GET /api/me', {status: 200, body: {username: 'anna'}});
-  reply('GET /api/todos', {status: 200, body: [lunch]});
-  reply('GET /api/todos/{key}', {status: 200, body: lunch});
+  reply({'GET /api/me': {status: 200, body: {username: 'anna'}}});
+  reply({'GET /api/todos': {status: 200, body: [lunch]}});
+  reply({'GET /api/todos/{key}': {status: 200, body: lunch}});
 });
 
 const fields = () => ({
@@ -21,7 +21,7 @@ const fields = () => ({
 });
 
 test('Edit on the detail opens the form with the saved values', async () => {
-  const {user} = renderAt('/todos/ZEN00003', <App />);
+  const {user} = renderAt({path: '/todos/ZEN00003', ui: <App />});
 
   await user.click(await screen.findByRole('link', {name: 'Edit'}));
 
@@ -32,7 +32,7 @@ test('Edit on the detail opens the form with the saved values', async () => {
 });
 
 test('Save stays disabled until a change, and again once the change is reverted', async () => {
-  const {user} = renderAt(editUrl, <App />);
+  const {user} = renderAt({path: editUrl, ui: <App />});
   await screen.findByRole('textbox', {name: 'Task name'});
   const {description, save} = fields();
   expect(save).toBeDisabled();
@@ -46,7 +46,7 @@ test('Save stays disabled until a change, and again once the change is reverted'
 });
 
 test('Discard restores the saved values', async () => {
-  const {user} = renderAt(editUrl, <App />);
+  const {user} = renderAt({path: editUrl, ui: <App />});
   await screen.findByRole('textbox', {name: 'Task name'});
   const {name, save} = fields();
 
@@ -60,14 +60,14 @@ test('Discard restores the saved values', async () => {
 
 test('saving returns to the list', async () => {
   const renamed = {...lunch, title: 'Dinner with Eddie'};
-  reply('PUT /api/todos/{key}', {status: 200, body: renamed});
-  const {user} = renderAt(editUrl, <App />);
+  reply({'PUT /api/todos/{key}': {status: 200, body: renamed}});
+  const {user} = renderAt({path: editUrl, ui: <App />});
   await screen.findByRole('textbox', {name: 'Task name'});
   const {name, save} = fields();
 
   await user.clear(name);
   await user.type(name, 'Dinner with Eddie ');
-  reply('GET /api/todos', {status: 200, body: [renamed]});
+  reply({'GET /api/todos': {status: 200, body: [renamed]}});
   await user.click(save);
 
   expect(await screen.findByRole('link', {name: renamed.title})).toBeInTheDocument();
