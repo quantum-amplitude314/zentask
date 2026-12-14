@@ -203,7 +203,6 @@ final class TodoTest extends ApiTestCase
     private function logInAs(string $username): void
     {
         if (!isset($this->users[$username])) {
-            // loginUser() skips the password check, so the hash is never read.
             $this->users[$username] = new User($username, 'unused');
             $this->entityManager()->persist($this->users[$username]);
             $this->entityManager()->flush();

@@ -4,7 +4,6 @@ namespace App\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-// The key is not stored: the configured prefix and the zero-padded number form it.
 final readonly class TodoKeyFormatter
 {
     public function __construct(

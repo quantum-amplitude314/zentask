@@ -17,7 +17,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
 
-    // The default gives users who existed before todos a count of 0.
     #[ORM\Column(options: ['default' => 0])]
     private int $lastTodoNumber = 0;
 
@@ -50,7 +49,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return ['ROLE_USER'];
     }
 
-    // Numbers are never reused, so the count of todos ever created is the last number.
     public function takeNextTodoNumber(int $maxNumber): int
     {
         if ($this->lastTodoNumber >= $maxNumber) {

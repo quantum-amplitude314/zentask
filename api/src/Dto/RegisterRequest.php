@@ -13,7 +13,6 @@ final readonly class RegisterRequest
         #[Assert\NotBlank]
         #[Assert\Length(max: 180)]
         public string $username,
-        // OWASP Authentication Cheat Sheet: at least 8 characters, and a maximum of 64 leaves room for passphrases.
         #[Assert\Length(min: 8, max: 64)]
         public string $password,
     ) {

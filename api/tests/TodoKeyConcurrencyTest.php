@@ -8,7 +8,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Process\Process;
 
-// The processes use their own connections, so this test commits its data and removes it at the end.
 #[SkipDatabaseRollback]
 final class TodoKeyConcurrencyTest extends KernelTestCase
 {
@@ -23,7 +22,6 @@ final class TodoKeyConcurrencyTest extends KernelTestCase
         $entityManager->flush();
 
         try {
-            // Every process boots first, then all of them create a todo at the same moment.
             $startAt = (string) (microtime(true) + 1);
             $processes = [];
 

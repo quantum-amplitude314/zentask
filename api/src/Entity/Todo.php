@@ -19,11 +19,9 @@ class Todo
     #[ORM\Column]
     private bool $done = false;
 
-    // Set once, for debugging.
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    // Counts writes: a write based on a stale version throws OptimisticLockException.
     #[ORM\Version]
     #[ORM\Column(type: Types::INTEGER)]
     private int $version;

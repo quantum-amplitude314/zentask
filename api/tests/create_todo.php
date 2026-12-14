@@ -1,7 +1,5 @@
 <?php
 
-// Creates one todo for a user at a given time. TodoKeyConcurrencyTest runs it in parallel processes.
-
 use App\Entity\User;
 use App\Kernel;
 use App\Service\TodoService;

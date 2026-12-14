@@ -42,7 +42,6 @@ final class AuthController extends AbstractController
         return $this->json(UserResponse::fromUser($user), Response::HTTP_CREATED);
     }
 
-    // The firewall's json_login reads the body, so the document describes it here.
     #[Route('/login', name: 'api_login', methods: ['POST'])]
     #[DocSecurity(name: null)]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(
@@ -61,7 +60,6 @@ final class AuthController extends AbstractController
     #[OA\Response(response: 403, ref: '#/components/responses/Forbidden')]
     public function login(#[CurrentUser] User $user): JsonResponse
     {
-        // json_login authenticates before this action runs: a failed login never reaches it.
         return $this->json(UserResponse::fromUser($user));
     }
 

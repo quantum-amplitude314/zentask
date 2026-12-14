@@ -24,7 +24,6 @@ final readonly class TodoService
         return $this->todos->findByOwnerInKeyOrder($owner);
     }
 
-    // Another user's todo is not found, the same as a missing one.
     public function get(User $owner, string $key): Todo
     {
         $number = $this->keys->parse($key);
@@ -36,8 +35,6 @@ final readonly class TodoService
     public function create(User $owner, string $title, string $description): Todo
     {
         return $this->entityManager->wrapInTransaction(function () use ($owner, $title, $description): Todo {
-            // SELECT ... FOR UPDATE: concurrent creates for one owner wait here, then read the number
-            // the previous create stored. A failed create rolls the number back.
             $this->entityManager->refresh($owner, LockMode::PESSIMISTIC_WRITE);
             $todo = new Todo($owner, $owner->takeNextTodoNumber($this->keys->maxNumber()), $title, $description);
             $this->entityManager->persist($todo);

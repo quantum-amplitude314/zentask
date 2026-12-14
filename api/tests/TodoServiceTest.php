@@ -19,7 +19,6 @@ final class TodoServiceTest extends KernelTestCase
         $entityManager->flush();
         $todos->create($user, 'First', '');
 
-        // Another request writes the todo after this one loaded it.
         $entityManager->getConnection()->executeStatement('UPDATE todo SET version = version + 1');
 
         $this->expectException(OptimisticLockException::class);

@@ -14,13 +14,10 @@ abstract class ApiTestCase extends WebTestCase
 
     protected function setUp(): void
     {
-        // The API refuses state-changing requests from other origins.
         $this->client = static::createClient(server: ['HTTP_ORIGIN' => 'http://localhost']);
     }
 
     /**
-     * Sends a JSON request and checks the response against the OpenAPI document.
-     *
      * @param array<string, mixed>  $payload
      * @param array<string, string> $server
      */
@@ -30,7 +27,6 @@ abstract class ApiTestCase extends WebTestCase
         $this->assertResponseMatchesDocument();
     }
 
-    // The OpenAPI document must list the status of the last response, and describe its body.
     protected function assertResponseMatchesDocument(): void
     {
         $path = parse_url($this->client->getRequest()->getUri(), \PHP_URL_PATH);
@@ -68,7 +64,6 @@ abstract class ApiTestCase extends WebTestCase
     private function findOperation(string $path, string $method): \stdClass
     {
         foreach (self::document()->paths as $template => $operations) {
-            // "/api/todos/{key}" matches "/api/todos/ZEN00001".
             $parts = array_map(static fn (string $part): string => preg_quote($part, '#'), preg_split('/\{[^}]+\}/', $template));
 
             if (preg_match('#^'.implode('[^/]+', $parts).'$#', $path) && isset($operations->{$method})) {
@@ -79,7 +74,6 @@ abstract class ApiTestCase extends WebTestCase
         self::fail("The OpenAPI document does not describe $method $path.");
     }
 
-    // Replaces each "$ref" with the part of the document it points to.
     private function resolve(mixed $node): mixed
     {
         if ($node instanceof \stdClass && isset($node->{'$ref'})) {

@@ -6,7 +6,6 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
-// Replaces the default redirect after logout: the API answers 204.
 #[AsEventListener]
 final class LogoutResponseListener
 {
