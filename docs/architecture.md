@@ -30,6 +30,14 @@ package.json   scripts that run the backend tools in the container
 - Tests use a separate `app_test` database on the same server. `npm run api:test` creates and
   migrates it when needed.
 
+## Auth
+
+- A session cookie (httpOnly, `SameSite=Lax`) carries the login; nothing goes to `localStorage`.
+- CSRF protection needs no token: a state-changing request must come from the same origin. Symfony's
+  stateless CSRF check reads `Sec-Fetch-Site`, else the `Origin` or `Referer` header.
+- Passwords are 8 to 64 characters, as the OWASP Authentication Cheat Sheet recommends, and Symfony's
+  `auto` hasher stores them.
+
 ## Dependencies
 
 Composer installs only stable releases, blocks versions flagged as malware, and takes a new
