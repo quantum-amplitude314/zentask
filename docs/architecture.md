@@ -38,6 +38,18 @@ package.json   scripts that run the backend tools in the container
 - Passwords are 8 to 64 characters, as the OWASP Authentication Cheat Sheet recommends, and Symfony's
   `auto` hasher stores them.
 
+## Todos
+
+- Each todo has a key such as `ZEN00001`. The prefix and the digit count are parameters in
+  `api/config/services.yaml`.
+- Keys are per user, sequential, unique and never reused. The user row stores the last number. A
+  create locks that row (`SELECT … FOR UPDATE`), so concurrent creates for one user get
+  consecutive numbers. A unique constraint on owner and number backs this.
+- The digit count caps the todos a user can create: 99,999 with 5 digits. The next create answers
+  409.
+- Another user's todo answers 404, the same as a missing one.
+- A test runs creates for one user in parallel processes and checks the numbers.
+
 ## Dependencies
 
 Composer installs only stable releases, blocks versions flagged as malware, and takes a new

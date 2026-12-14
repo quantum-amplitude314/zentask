@@ -7,6 +7,11 @@ framework:
     session:
         isolate_attributes: true
 
+    exceptions:
+        # A write based on a stale #[ORM\Version] lost a race with another write.
+        Doctrine\ORM\OptimisticLockException:
+            status_code: 409
+
     #esi: true
     #fragments: true
 
