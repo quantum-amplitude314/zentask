@@ -13,8 +13,8 @@ A todo app with a Symfony API and a React frontend.
 docker compose up
 ```
 
-This starts the API on http://localhost:8000 and the PostgreSQL database. The first start installs
-the PHP dependencies.
+This starts the API on http://localhost:8000 and the PostgreSQL database. On start, the container
+installs missing PHP dependencies and runs pending migrations.
 
 The OpenAPI schema is at http://localhost:8000/api/doc.json. The backend tests check every
 response against it.
@@ -46,3 +46,4 @@ the frontend checks.
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Domain](docs/domain.md)
