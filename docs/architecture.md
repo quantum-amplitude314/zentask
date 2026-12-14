@@ -2,18 +2,29 @@
 
 ## Stack
 
+- Frontend: React 19, Vite and TypeScript, from the assignment's scaffold; Chakra UI v3.
 - Backend: PHP 8.5 and Symfony 8.2 on FrankenPHP, in Docker.
 - Database: PostgreSQL 19 with Doctrine ORM and Doctrine Migrations.
 - API documentation: NelmioApiDocBundle (OpenAPI).
-- Tests: PHPUnit.
+- Tests: Jest for the frontend, PHPUnit for the backend.
 
 ## Layout
 
 ```
+src/           React frontend
+public/        static files served as they are
 api/           Symfony backend
 compose.yaml   backend and database services
-package.json   scripts that run the backend tools in the container
+package.json   frontend dependencies and scripts, and scripts that run the backend tools in the
+               container
 ```
+
+## Running the frontend
+
+- `npm start` runs Vite's dev server on http://localhost:5173. It proxies `/api` to the backend, so
+  the browser sees one origin: no CORS, and the session cookie works as it is.
+- The proxy passes the browser's `Host` header on, which the CSRF check compares with `Origin`.
+- `src/theme/system.ts` turns the scaffold's design tokens into Chakra UI tokens.
 
 ## Running the backend
 
@@ -43,8 +54,7 @@ package.json   scripts that run the backend tools in the container
 - Keys are per user, sequential, unique and never reused. The user row stores the last number. A
   create locks that row (`SELECT … FOR UPDATE`), so concurrent creates for one user get
   consecutive numbers. A unique constraint on owner and number backs this.
-- The digit count caps the todos a user can create: 99,999 with 5 digits. The next create answers
-  409.
+- The digit count caps the todos a user can create: 99,999 with 5 digits. The next create answers 409.
 - Another user's todo answers 404, the same as a missing one.
 
 ## OpenAPI

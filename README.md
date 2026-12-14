@@ -5,7 +5,7 @@ A todo app with a Symfony API and a React frontend.
 ## Requirements
 
 - Docker with Compose
-- Node.js with npm, for the scripts in `package.json`
+- Node.js 22 or later with npm
 
 ## Backend
 
@@ -27,6 +27,20 @@ npm run api:test
 
 runs the backend tests. `npm run api:console -- <command>` and `npm run api:composer -- <command>`
 run the Symfony console and Composer in the container.
+
+## Frontend
+
+With the backend running:
+
+```sh
+npm install
+npm start
+```
+
+This serves the app on http://localhost:5173 and proxies `/api` to the backend.
+
+`npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` run
+the frontend checks.
 
 ## Documentation
 
