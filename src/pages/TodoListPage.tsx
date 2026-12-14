@@ -1,11 +1,14 @@
-import {Box, Flex, Heading, Image, Stack, Text} from '@chakra-ui/react';
+import {Box, Button, Flex, Heading, Image, Stack, Text} from '@chakra-ui/react';
 import {useTranslation} from 'react-i18next';
+import {Link} from 'react-router';
 import {api} from '../api/client';
 import {settle} from '../api/settle';
 import {useLoad} from '../api/useLoad';
 import {useTodoActions} from '../api/useTodoActions';
 import emptyUrl from '../assets/empty.svg';
+import addIcon from '../assets/icons/icon-add.svg';
 import {useUser} from '../auth/AuthContext';
+import {AssetIcon} from '../components/AssetIcon';
 import {Card} from '../components/Card';
 import {DelayedSpinner} from '../components/DelayedSpinner';
 import {ErrorMessage} from '../components/ErrorMessage';
@@ -40,6 +43,12 @@ export function TodoListPage() {
             {dateFormat.format(new Date())}
           </Text>
         </Box>
+        <Button asChild flexShrink="0">
+          <Link to="/todos/new">
+            {t('todos.add')}
+            <AssetIcon src={addIcon} />
+          </Link>
+        </Button>
       </Flex>
       {actions.failed && <ErrorMessage>{t('request.failed')}</ErrorMessage>}
       {todos.state.status === 'loading' && <DelayedSpinner />}

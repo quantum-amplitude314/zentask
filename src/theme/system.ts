@@ -16,6 +16,15 @@ const toTokenTree = <T extends object>(values: T): TokenTree<T> => {
   return tree as TokenTree<T>;
 };
 
+const fieldRecipe = {
+  base: {
+    borderRadius: '4px',
+    '--focus-color': 'colors.border.brand',
+    '--error-color': 'colors.border.danger',
+  },
+  variants: {variant: {outline: {bg: 'fill.white', borderColor: 'border.gray'}}},
+};
+
 const config = defineConfig({
   theme: {
     tokens: {
@@ -36,17 +45,12 @@ const config = defineConfig({
         variants: {
           variant: {
             solid: {bg: 'fill.brand', color: 'text.white', _hover: {bg: 'fill.brandHover'}},
+            subtle: {bg: 'fill.gray', color: 'text.primary', _hover: {bg: 'fill.grayHover'}},
           },
         },
       },
-      input: {
-        base: {
-          borderRadius: '4px',
-          '--focus-color': 'colors.border.brand',
-          '--error-color': 'colors.border.danger',
-        },
-        variants: {variant: {outline: {bg: 'fill.white', borderColor: 'border.gray'}}},
-      },
+      input: fieldRecipe,
+      textarea: fieldRecipe,
     },
   },
   globalCss: {

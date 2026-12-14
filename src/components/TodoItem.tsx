@@ -39,10 +39,7 @@ export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
           </Text>
         )}
       </Box>
-      <Menu.Root
-        positioning={{placement: 'bottom-end'}}
-        onSelect={({value}) => (value === 'delete' ? onDelete(todo) : onToggle(todo))}
-      >
+      <Menu.Root positioning={{placement: 'bottom-end'}}>
         <Menu.Trigger asChild>
           <IconButton
             variant="ghost"
@@ -59,10 +56,13 @@ export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
         <Portal>
           <Menu.Positioner>
             <Menu.Content minW="150px">
-              <Menu.Item value="toggle">
+              <Menu.Item value="toggle" onSelect={() => onToggle(todo)}>
                 {t(done ? 'todo.markIncomplete' : 'todo.complete')}
               </Menu.Item>
-              <Menu.Item value="delete" color="text.danger">
+              <Menu.Item value="edit" asChild>
+                <Link to={`/todos/${key}/edit`}>{t('todo.edit')}</Link>
+              </Menu.Item>
+              <Menu.Item value="delete" color="text.danger" onSelect={() => onDelete(todo)}>
                 {t('todo.delete')}
               </Menu.Item>
             </Menu.Content>

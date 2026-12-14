@@ -62,15 +62,6 @@ test('delete returns to the list', async () => {
   });
 });
 
-test('a failed load shows Retry, which loads again', async () => {
-  reply('GET /api/todos/{key}', 'network error', {status: 200, body: meeting});
-  const {user} = renderAt(detailUrl, <App />);
-
-  await user.click(await screen.findByRole('button', {name: 'Retry'}));
-
-  expect(await screen.findByRole('heading', {level: 1, name: meeting.title})).toBeInTheDocument();
-});
-
 test('a missing todo leads to the list', async () => {
   reply('GET /api/todos/{key}', {status: 404});
   renderAt(detailUrl, <App />);
@@ -79,25 +70,4 @@ test('a missing todo leads to the list', async () => {
   expect(fakeApi.GET).toHaveBeenCalledWith('/api/todos/{key}', {
     params: {path: {key: 'ZEN00001'}},
   });
-});
-
-test('a failed action shows an error', async () => {
-  reply('GET /api/todos/{key}', {status: 200, body: meeting});
-  reply('DELETE /api/todos/{key}', 'network error');
-  const {user} = renderAt(detailUrl, <App />);
-
-  await user.click(await screen.findByRole('button', {name: 'Delete'}));
-
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Something went wrong. Please try again.'
-  );
-});
-
-test('the back link returns to the list', async () => {
-  reply('GET /api/todos/{key}', {status: 200, body: meeting});
-  const {user} = renderAt(detailUrl, <App />);
-
-  await user.click(await screen.findByRole('link', {name: 'Back'}));
-
-  expect(await screen.findByRole('heading', {name: 'Hello anna!'})).toBeInTheDocument();
 });

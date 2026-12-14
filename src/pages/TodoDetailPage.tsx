@@ -1,16 +1,17 @@
-import {Box, Button, Flex, Heading, IconButton, Text} from '@chakra-ui/react';
+import {Box, Button, Flex, Text} from '@chakra-ui/react';
 import {useTranslation} from 'react-i18next';
 import {Link, Navigate, useNavigate, useParams} from 'react-router';
 import {api} from '../api/client';
 import {settle} from '../api/settle';
 import {useLoad} from '../api/useLoad';
 import {useTodoActions} from '../api/useTodoActions';
-import backIcon from '../assets/icons/icon-backwards.svg';
 import checkIcon from '../assets/icons/icon-check.svg';
+import forwardIcon from '../assets/icons/icon-forward.svg';
 import {AssetIcon} from '../components/AssetIcon';
 import {Card} from '../components/Card';
 import {DelayedSpinner} from '../components/DelayedSpinner';
 import {ErrorMessage} from '../components/ErrorMessage';
+import {PageHeader} from '../components/PageHeader';
 import {RequestError} from '../components/RequestError';
 import type {Todo} from '../components/TodoItem';
 
@@ -25,47 +26,18 @@ export function TodoDetailPage() {
   });
   const {state} = todo;
   if (state.status === 'failed' && state.httpStatus === 404) return <Navigate to="/" replace />;
+  const loaded = state.status === 'ready' ? state.data : undefined;
 
   return (
     <Card>
-      <Flex align="center" gap="3" mb="6">
-        <IconButton
-          asChild
-          size="xs"
-          borderRadius="full"
-          bg="fill.gray"
-          color="text.primary"
-          _hover={{bg: 'fill.grayHover'}}
-          aria-label={t('detail.back')}
-        >
-          <Link to="/">
-            <AssetIcon src={backIcon} />
-          </Link>
-        </IconButton>
-        {state.status === 'ready' && (
-          <>
-            <Heading
-              as="h1"
-              fontSize="heading.3"
-              fontWeight="heading.1"
-              overflowWrap="anywhere"
-              minW="0"
-            >
-              {state.data.title}
-            </Heading>
-            <Text fontFamily="mono" fontSize="11px" color="text.tertiary">
-              {state.data.key}
-            </Text>
-          </>
-        )}
-      </Flex>
+      <PageHeader title={loaded?.title} todoKey={loaded?.key} />
       {state.status === 'loading' && <DelayedSpinner />}
       {state.status === 'failed' && <RequestError onRetry={todo.retry} />}
-      {state.status === 'ready' && (
+      {loaded && (
         <>
-          <TodoDescription description={state.data.description} />
+          <TodoDescription description={loaded.description} />
           {actions.failed && <ErrorMessage mb="4">{t('request.failed')}</ErrorMessage>}
-          <TodoActions todo={state.data} onToggle={actions.toggle} onDelete={actions.remove} />
+          <TodoActions todo={loaded} onToggle={actions.toggle} onDelete={actions.remove} />
         </>
       )}
     </Card>
@@ -94,19 +66,24 @@ type TodoActionsProps = {
 
 function TodoActions({todo, onToggle, onDelete}: TodoActionsProps) {
   const {t} = useTranslation();
-  const {done} = todo;
+  const {key, done} = todo;
 
   return (
     <Flex wrap="wrap" align="center" gap="3">
+      <Button asChild w={{base: 'full', sm: 'auto'}}>
+        <Link to={`/todos/${key}/edit`}>
+          {t('todo.edit')}
+          <AssetIcon src={forwardIcon} />
+        </Link>
+      </Button>
       <Button variant="plain" px="2" onClick={() => onToggle(todo)}>
         <CheckCircle checked={done} />
         {t(done ? 'todo.markIncomplete' : 'detail.markCompleted')}
       </Button>
       <Button
+        variant="subtle"
         w={{base: 'full', sm: 'auto'}}
-        bg="fill.gray"
         color="text.danger"
-        _hover={{bg: 'fill.grayHover'}}
         onClick={() => onDelete(todo)}
       >
         {t('todo.delete')}

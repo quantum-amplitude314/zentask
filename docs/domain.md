@@ -9,6 +9,8 @@
 
 - A todo belongs to one user and has a key, a title, an optional description and a done flag.
 - Full CRUD; complete and incomplete set the done flag.
+- The task form saves only when the title is not blank and the values differ from the saved ones.
+  Spaces around a value are trimmed, so they are not a change.
 - A user only ever sees or touches their own todos. Another user's todo answers 404, the same as a
   missing one.
 

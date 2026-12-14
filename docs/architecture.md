@@ -71,7 +71,8 @@ package.json   frontend dependencies and scripts, and scripts that run the backe
   test rolled back. One test runs creates for one user in parallel processes and checks that the
   keys are consecutive.
 - Frontend: written test-first. Testing Library renders the screens with a stand-in for the API
-  client.
+  client. The task form's unsaved-changes rule is a plain function, `canSave`, with its own table
+  test.
 
 ## Dependencies
 
