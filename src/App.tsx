@@ -5,6 +5,7 @@ import {GuestLayout} from './layouts/GuestLayout';
 import {UserLayout} from './layouts/UserLayout';
 import {LoginPage} from './pages/LoginPage';
 import {RegisterPage} from './pages/RegisterPage';
+import {TodoDetailPage} from './pages/TodoDetailPage';
 import {TodoListPage} from './pages/TodoListPage';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
           </Route>
           <Route element={<UserLayout />}>
             <Route index element={<TodoListPage />} />
+            <Route path="/todos/:key" element={<TodoDetailPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,13 +1,14 @@
 import {Box, Flex, Heading, Image, Stack, Text} from '@chakra-ui/react';
-import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {api} from '../api/client';
 import {settle} from '../api/settle';
 import {useLoad} from '../api/useLoad';
+import {useTodoActions} from '../api/useTodoActions';
 import emptyUrl from '../assets/empty.svg';
-import {useAuth, useUser} from '../auth/AuthContext';
+import {useUser} from '../auth/AuthContext';
 import {Card} from '../components/Card';
 import {DelayedSpinner} from '../components/DelayedSpinner';
+import {ErrorMessage} from '../components/ErrorMessage';
 import {RequestError} from '../components/RequestError';
 import type {Todo} from '../components/TodoItem';
 import {TodoSection} from '../components/TodoSection';
@@ -20,32 +21,13 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 
 export function TodoListPage() {
   const {t} = useTranslation();
-  const {setUser} = useAuth();
   const {username} = useUser();
   const todos = useLoad('todos', () => settle(api.GET('/api/todos')));
-  const [actionFailed, setActionFailed] = useState(false);
-
-  const fail = (status: number) => (status === 401 ? setUser(null) : setActionFailed(true));
-
-  const toggle = async ({key, done}: Todo) => {
-    setActionFailed(false);
-    const init = {params: {path: {key}}};
-    const result = await settle(
-      done
-        ? api.POST('/api/todos/{key}/incomplete', init)
-        : api.POST('/api/todos/{key}/complete', init)
-    );
-    if (result.ok)
-      todos.update((list) => list.map((todo) => (todo.key === key ? result.data : todo)));
-    else fail(result.status);
-  };
-
-  const remove = async ({key}: Todo) => {
-    setActionFailed(false);
-    const result = await settle(api.DELETE('/api/todos/{key}', {params: {path: {key}}}));
-    if (result.ok) todos.update((list) => list.filter((todo) => todo.key !== key));
-    else fail(result.status);
-  };
+  const actions = useTodoActions({
+    onToggled: (changed) =>
+      todos.update((list) => list.map((todo) => (todo.key === changed.key ? changed : todo))),
+    onDeleted: (key) => todos.update((list) => list.filter((todo) => todo.key !== key)),
+  });
 
   return (
     <Card>
@@ -59,15 +41,11 @@ export function TodoListPage() {
           </Text>
         </Box>
       </Flex>
-      {actionFailed && (
-        <Text role="alert" color="text.danger" fontSize="text.small">
-          {t('request.failed')}
-        </Text>
-      )}
+      {actions.failed && <ErrorMessage>{t('request.failed')}</ErrorMessage>}
       {todos.state.status === 'loading' && <DelayedSpinner />}
       {todos.state.status === 'failed' && <RequestError onRetry={todos.retry} />}
       {todos.state.status === 'ready' && (
-        <TodoGroups todos={todos.state.data} onToggle={toggle} onDelete={remove} />
+        <TodoGroups todos={todos.state.data} onToggle={actions.toggle} onDelete={actions.remove} />
       )}
     </Card>
   );

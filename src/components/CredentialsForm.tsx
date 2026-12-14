@@ -1,10 +1,11 @@
-import {Button, Input, Text} from '@chakra-ui/react';
+import {Button, Input} from '@chakra-ui/react';
 import {type FormEvent, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import type {components} from '../api/schema';
 import type {FieldErrors} from '../api/settle';
 import forwardIcon from '../assets/icons/icon-forward.svg';
 import {AssetIcon} from './AssetIcon';
+import {ErrorMessage} from './ErrorMessage';
 import {FormField} from './FormField';
 import {PasswordInput} from './PasswordInput';
 
@@ -53,11 +54,7 @@ export function CredentialsForm({
       <FormField label={t('field.password')} required error={errors.password}>
         <PasswordInput name="password" autoComplete={passwordAutoComplete} />
       </FormField>
-      {formError && (
-        <Text role="alert" color="text.danger" fontSize="text.small" mb="4">
-          {formError}
-        </Text>
-      )}
+      {formError && <ErrorMessage mb="4">{formError}</ErrorMessage>}
       <Button type="submit" width="full" loading={submitting}>
         {submitLabel}
         <AssetIcon src={forwardIcon} />

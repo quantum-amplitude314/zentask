@@ -2,7 +2,10 @@ import {useEffect, useEffectEvent, useState} from 'react';
 import {useAuth} from '../auth/AuthContext';
 import type {Settled} from './settle';
 
-export type Loaded<T> = {status: 'loading'} | {status: 'failed'} | {status: 'ready'; data: T};
+export type Loaded<T> =
+  | {status: 'loading'}
+  | {status: 'failed'; httpStatus: number}
+  | {status: 'ready'; data: T};
 
 export const useLoad = <T>(key: string, load: () => Promise<Settled<T>>) => {
   const {setUser} = useAuth();
@@ -12,7 +15,7 @@ export const useLoad = <T>(key: string, load: () => Promise<Settled<T>>) => {
   const show = useEffectEvent((result: Settled<T>) => {
     if (result.ok) setState({status: 'ready', data: result.data});
     else if (result.status === 401) setUser(null);
-    else setState({status: 'failed'});
+    else setState({status: 'failed', httpStatus: result.status});
   });
 
   useEffect(() => {

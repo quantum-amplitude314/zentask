@@ -1,5 +1,6 @@
-import {Box, Flex, IconButton, Menu, Portal, Text} from '@chakra-ui/react';
+import {Box, IconButton, LinkBox, LinkOverlay, Menu, Portal, Text} from '@chakra-ui/react';
 import {useTranslation} from 'react-i18next';
+import {Link} from 'react-router';
 import type {components} from '../api/schema';
 import moreIcon from '../assets/icons/icon-more.svg';
 import {AssetIcon} from './AssetIcon';
@@ -14,8 +15,10 @@ export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
   const {key, title, description, done} = todo;
 
   return (
-    <Flex as="li" gap="3" align="flex-start" py="3">
-      <RoundCheckbox checked={done} label={title} onToggle={() => onToggle(todo)} />
+    <LinkBox as="li" display="flex" gap="3" alignItems="flex-start" py="3">
+      <Box position="relative" zIndex="1">
+        <RoundCheckbox checked={done} label={title} onToggle={() => onToggle(todo)} />
+      </Box>
       <Box flex="1" minW="0">
         <Text
           fontSize="text.small"
@@ -23,7 +26,9 @@ export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
           color={done ? 'text.tertiary' : undefined}
           overflowWrap="anywhere"
         >
-          {title}
+          <LinkOverlay asChild>
+            <Link to={`/todos/${key}`}>{title}</Link>
+          </LinkOverlay>
           <Text as="span" fontFamily="mono" fontSize="11px" color="text.tertiary" ms="2">
             {key}
           </Text>
@@ -44,6 +49,8 @@ export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
             size="xs"
             borderRadius="6px"
             color="text.secondary"
+            position="relative"
+            zIndex="1"
             aria-label={t('todo.actions', {title})}
           >
             <AssetIcon src={moreIcon} />
@@ -62,6 +69,6 @@ export function TodoItem({todo, onToggle, onDelete}: TodoItemProps) {
           </Menu.Positioner>
         </Portal>
       </Menu.Root>
-    </Flex>
+    </LinkBox>
   );
 }

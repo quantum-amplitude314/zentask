@@ -1,8 +1,11 @@
 {
-  "app.title": "Zentask",
   "app.description": "Zentask — full-stack entry task.",
-  "error.title": "Something went wrong",
+  "app.title": "Zentask",
+  "detail.back": "Back",
+  "detail.markCompleted": "Mark as completed",
+  "detail.noDescription": "No description.",
   "error.home": "Home",
+  "error.title": "Something went wrong",
   "field.mandatory": "The field is mandatory",
   "field.password": "Password",
   "field.username": "Username",
