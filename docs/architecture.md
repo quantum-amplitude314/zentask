@@ -63,6 +63,9 @@ package.json   frontend dependencies and scripts, and scripts that run the backe
   response DTOs and their validation constraints.
 - The statuses of each endpoint are attributes on the controller actions. The error responses they
   share and the session cookie as the auth method are in `api/config/packages/nelmio_api_doc.yaml`.
+- The frontend's types are generated from the schema (`src/api/schema.ts`, openapi-typescript),
+  and openapi-fetch checks every call against them, so a changed API fails the frontend's type
+  check.
 
 ## Tests
 

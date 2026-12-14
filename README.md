@@ -38,6 +38,7 @@ npm start
 ```
 
 This serves the app on http://localhost:5173 and proxies `/api` to the backend.
+`npm run api:types` regenerates the API types in `src/api/schema.ts` from the running backend.
 
 `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` run
 the frontend checks.
