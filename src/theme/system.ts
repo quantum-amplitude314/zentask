@@ -37,6 +37,15 @@ const config = defineConfig({
           },
         },
       },
+      // The prototype's inputs: a gray border on white, brand when focused, danger when invalid.
+      input: {
+        base: {
+          borderRadius: '4px',
+          '--focus-color': 'colors.border.brand',
+          '--error-color': 'colors.border.danger',
+        },
+        variants: {variant: {outline: {bg: 'fill.white', borderColor: 'border.gray'}}},
+      },
     },
   },
   globalCss: {

@@ -29,7 +29,9 @@ package.json   frontend dependencies and scripts, and scripts that run the backe
 - On start, the app asks the API who is logged in (`GET /api/me`): the login and register pages
   are for visitors, the rest for logged-in users. State stays in the screens; React context holds
   only the current user.
-- A failed request shows an error with a Retry button; a rendering error shows a 500 page.
+- A failed load shows an error with a Retry button, and a failed form an error above its submit
+  button; a validation error (422) shows each message under its field. A rendering error shows a
+  500 page.
 - Frontend tests render screens with Testing Library, with a stand-in for the API client.
 
 ## Running the backend

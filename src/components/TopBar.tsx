@@ -1,9 +1,9 @@
-import {Avatar, Button, Flex, Menu, Portal, Text} from '@chakra-ui/react';
+import {Avatar, Button, Flex, Image, Menu, Portal, Text} from '@chakra-ui/react';
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {api} from '../api/client';
 import {settle} from '../api/settle';
-import logoUrl from '../assets/logo.svg';
+import logoUrl from '../assets/logo-full.svg';
 import {useAuth, useUser} from '../auth/AuthContext';
 
 /** The logo and the user's menu, which holds Log out. */
@@ -23,7 +23,7 @@ export function TopBar() {
   return (
     <header>
       <Flex align="center" justify="space-between" py="6">
-        <img src={logoUrl} alt={t('app.title')} height="28" />
+        <Image src={logoUrl} alt={t('app.title')} h="28px" />
         <Menu.Root onSelect={({value}) => value === 'logOut' && logOut()}>
           <Menu.Trigger asChild>
             <Button variant="plain" size="sm" fontWeight="text.alternative" px="0">

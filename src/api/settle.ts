@@ -1,16 +1,38 @@
-type FetchResult<T> = {data?: T; response: {status: number}};
+import type {components} from './schema';
 
-export type Settled<T> = {ok: true; data: T} | {ok: false; status: number};
+type ValidationProblem = components['schemas']['ValidationProblem'];
 
-/** Waits for an API call. A network failure counts as status 0, as in XMLHttpRequest. */
+type FetchResult<T> = {data?: T; error?: unknown; response: {status: number}};
+
+/** The message for each invalid field, by its name. */
+export type FieldErrors = Record<string, string>;
+
+export type Settled<T> =
+  | {ok: true; data: T}
+  | {ok: false; status: number; fieldErrors: FieldErrors};
+
+/**
+ * Waits for an API call. A network failure counts as status 0, as in XMLHttpRequest. A 422 gives
+ * the message for each field; other failures give none.
+ */
 export const settle = async <T>(call: Promise<FetchResult<T>>): Promise<Settled<T>> => {
   try {
-    const {data, response} = await call;
-    const settled: Settled<T> =
-      response.status < 400 ? {ok: true, data: data as T} : {ok: false, status: response.status};
+    const {data, error, response} = await call;
+    const {status} = response;
+    if (status < 400) return {ok: true, data: data as T};
 
-    return settled;
+    // The schema gives every 422 its violations, and the backend tests hold the API to it.
+    const violations = status === 422 ? (error as ValidationProblem).violations : [];
+    const failure: Settled<T> = {
+      ok: false,
+      status,
+      fieldErrors: Object.fromEntries(
+        violations.map(({propertyPath, title}) => [propertyPath, title])
+      ),
+    };
+
+    return failure;
   } catch {
-    return {ok: false, status: 0};
+    return {ok: false, status: 0, fieldErrors: {}};
   }
 };
