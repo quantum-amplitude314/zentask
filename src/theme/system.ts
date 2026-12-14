@@ -1,4 +1,27 @@
-import {createSystem, defaultConfig, defineConfig} from '@chakra-ui/react';
+import {createSystem, defaultBaseConfig, defineConfig} from '@chakra-ui/react';
+import {
+  animationStyles,
+  avatarSlotRecipe,
+  breakpoints,
+  buttonRecipe,
+  checkboxSlotRecipe,
+  containerRecipe,
+  cssVarsPrefix,
+  cssVarsRoot,
+  fieldSlotRecipe,
+  globalCss,
+  headingRecipe,
+  inputRecipe,
+  keyframes,
+  layerStyles,
+  linkRecipe,
+  menuSlotRecipe,
+  semanticTokens,
+  spinnerRecipe,
+  textareaRecipe,
+  textStyles,
+  tokens,
+} from '@chakra-ui/react/theme';
 import {colors, fontFamily, fontSizes, fontWeights, radii} from './tokens';
 
 type TokenTree<T> = {
@@ -15,6 +38,37 @@ const toTokenTree = <T extends object>(values: T): TokenTree<T> => {
 
   return tree as TokenTree<T>;
 };
+
+const chakraTheme = defineConfig({
+  preflight: true,
+  cssVarsPrefix,
+  cssVarsRoot,
+  globalCss,
+  theme: {
+    breakpoints,
+    keyframes,
+    tokens,
+    semanticTokens,
+    textStyles,
+    layerStyles,
+    animationStyles,
+    recipes: {
+      button: buttonRecipe,
+      container: containerRecipe,
+      heading: headingRecipe,
+      input: inputRecipe,
+      link: linkRecipe,
+      spinner: spinnerRecipe,
+      textarea: textareaRecipe,
+    },
+    slotRecipes: {
+      avatar: avatarSlotRecipe,
+      checkbox: checkboxSlotRecipe,
+      field: fieldSlotRecipe,
+      menu: menuSlotRecipe,
+    },
+  },
+});
 
 const fieldRecipe = {
   base: {
@@ -59,4 +113,4 @@ const config = defineConfig({
   },
 });
 
-export const system = createSystem(defaultConfig, config);
+export const system = createSystem(defaultBaseConfig, chakraTheme, config);
