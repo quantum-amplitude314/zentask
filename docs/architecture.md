@@ -2,7 +2,8 @@
 
 ## Stack
 
-- Frontend: React 19, Vite and TypeScript, from the assignment's scaffold; Chakra UI v3.
+- Frontend: React 19, Vite and TypeScript, from the assignment's scaffold; Chakra UI v3 and React
+  Router 7.
 - Backend: PHP 8.5 and Symfony 8.2 on FrankenPHP, in Docker.
 - Database: PostgreSQL 19 with Doctrine ORM and Doctrine Migrations.
 - API documentation: NelmioApiDocBundle (OpenAPI).
@@ -25,6 +26,11 @@ package.json   frontend dependencies and scripts, and scripts that run the backe
   the browser sees one origin: no CORS, and the session cookie works as it is.
 - The proxy passes the browser's `Host` header on, which the CSRF check compares with `Origin`.
 - `src/theme/system.ts` turns the scaffold's design tokens into Chakra UI tokens.
+- On start, the app asks the API who is logged in (`GET /api/me`): the login and register pages
+  are for visitors, the rest for logged-in users. State stays in the screens; React context holds
+  only the current user.
+- A failed request shows an error with a Retry button; a rendering error shows a 500 page.
+- Frontend tests render screens with Testing Library, with a stand-in for the API client.
 
 ## Running the backend
 

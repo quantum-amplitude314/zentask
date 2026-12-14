@@ -1,5 +1,13 @@
 {
   "app.title": "Zentask",
   "app.description": "Zentask — full-stack entry task.",
-  "welcome.message": "Welcome to Zentask"
+  "error.title": "Something went wrong",
+  "error.home": "Home",
+  "login.title": "It’s good to have you back!",
+  "register.title": "Create your account!",
+  "request.failed": "Something went wrong. Please try again.",
+  "request.retry": "Retry",
+  "todos.greeting": "Hello {{username}}!",
+  "user.logOut": "Log out",
+  "user.logOutFailed": "Logging out failed. Please try again."
 }

@@ -27,6 +27,17 @@ const config = defineConfig({
       fontWeights: toTokenTree(fontWeights),
       radii: toTokenTree(radii),
     },
+    recipes: {
+      // The prototype's pill buttons, as its hand-off note asks; solid is its primary button.
+      button: {
+        base: {borderRadius: 'button'},
+        variants: {
+          variant: {
+            solid: {bg: 'fill.brand', color: 'text.white', _hover: {bg: 'fill.brandHover'}},
+          },
+        },
+      },
+    },
   },
   globalCss: {
     'html, body, #root': {height: '100%'},
